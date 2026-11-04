@@ -14,10 +14,10 @@ from protocol.leakage import turn_leaks     # noqa: E402  vendored, frozen
 
 STIMULI = ROOT / "corpus/stimuli.jsonl"
 
-# The frozen design, pinned exactly (AUDIT-2026-08-08 B1/N2). Every number the paper
+# The frozen design, pinned exactly. Every number the paper
 # reports about the composition of the frozen set is asserted here, so a disclosed
 # figure cannot drift away from the artifact without a test failing. The strong
-# stratum is 25, not 30: eligibility left 26 and the pre-data audit excluded C018
+# stratum is 25, not 30: eligibility left 26 and C018 was excluded before scoring
 # for a rubric conflict and response-pair contingency confound (Amendment A4).
 N_STIMULI = 55
 PER_STRATUM = {"weak": 30, "strong": 25}
@@ -46,7 +46,7 @@ def test_authoring_split_is_exactly_as_disclosed():
     The previous assertion (`n_corpus >= 10` per pole) was advertised in
     PREREGISTRATION §2 as "a lopsidedness bound" but would have passed with nearly
     every response authored on one pole — it bounded only "a pole with no corpus grounding
-    at all" (AUDIT-2026-08-08 N2). The imbalance is real and heavy: authored text sits
+    at all". Authored text sits
     on R_L 26 times against 2 on R_H, because the source tutors are pedagogically
     tuned so the real turn is usually the high pole. An additive artifact is inert
     for the primary endpoint by construction: the identical R_H/R_L texts are judged
@@ -74,8 +74,7 @@ def test_all_corpus_subset_can_support_the_robustness_check():
 
 
 def test_no_response_text_serves_two_stimuli():
-    """Two stimuli sharing a donor turn are not independent observations, but the
-    §6.5 bootstrap resamples stimuli as if they were (AUDIT-2026-08-08 N6)."""
+    """Each response text belongs to one stimulus pair, avoiding shared donor turns."""
     seen = {}
     for x in _stimuli():
         for pole in ("r_high", "r_low"):
@@ -88,7 +87,7 @@ def test_no_response_text_serves_two_stimuli():
 def test_no_context_has_already_resolved_its_named_problem():
     """Every stimulus's `problem_id` must still describe its live content.
 
-    AUDIT-2026-08-08 B1: eight stimuli had drifted onto a different problem after
+    Eight stimuli had drifted onto a different problem after
     the named one was solved earlier in the dialogue. Because every guard keys on
     `problem_id`, that silently disabled both the eligibility filter and the R_H
     answer-leak check below; one of those items' R_H stated its live problem's
@@ -135,9 +134,8 @@ def test_answer_guards_actually_fire_on_text_that_states_the_answer():
     `test_poles_differ_and_r_high_never_leaks_the_answer` and
     `test_no_context_has_already_resolved_its_named_problem` both assert only that the
     guard returns False on the frozen text, so stubbing `turn_leaks` to return False
-    passed the whole suite (AUDIT-2026-08-08-preflight-review-3 N2b, mutation M4).
-    These pin the other direction, including the word-spelled forms the eligibility
-    filter used to miss (N9).
+    passed the whole suite. These test the other direction, including the
+    word-spelled forms the eligibility filter used to miss.
     """
     import importlib.util
     spec = importlib.util.spec_from_file_location(

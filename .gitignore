@@ -34,5 +34,5 @@ analysis/figures/_superseded/
 # Local scratch and unrelated documents.
 output/
 
-# Local recoverable copies of internal development records.
+# Local archives.
 /.local-archive/

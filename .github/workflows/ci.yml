@@ -41,10 +41,11 @@ jobs:
       - name: Pre-registered analysis
         run: python analysis/analyze.py
 
-      - name: Post-hoc diagnostics and simulations
+      - name: Diagnostics, simulations and robustness checks
         run: |
           python analysis/diagnostics.py
           python analysis/simulations.py
+          python analysis/robustness_checks.py
 
       - name: Figures regenerate from their scripts
         run: |

@@ -88,10 +88,8 @@ def test_mock_rows_never_consume_the_live_allowance(tmp_path):
 
     The old version settled the mock charge to $0.00 before asserting, so
     `live.settled == 0.0` held whether or not the ledger partitioned rows by backend,
-    so changing the partition to `if True:` passed the whole suite
-    (AUDIT-2026-08-08-preflight-review-3 N2b, mutation M6). Leaving the mock charge
-    unsettled, which is what a crashed rehearsal persists, makes the partition
-    load-bearing.
+    so changing the partition to `if True:` passed the whole suite. An unsettled
+    mock charge, as a crashed rehearsal would leave, exercises the partition.
     """
     p = tmp_path / "ledger.json"
     mock = SpendLedger(p, cap_usd=1.0, backend="mock")
@@ -176,8 +174,7 @@ def test_reply_without_usage_is_refused_and_retried_not_crashed(tmp_path, monkey
     `degraded_reason` has a "missing usage accounting" branch that could never run: the
     cost line above it multiplied `None` by a float and raised TypeError, killing the
     run after the request had been billed and before the wire row was written, so the
-    refuse-and-retry the module docstring promises never happened
-    (AUDIT-2026-08-08-preflight-review-3 N7).
+    refuse-and-retry the module docstring promises never happened.
     """
     import judging.run_study as RS
     from analysis import judge_pedagogy as JP

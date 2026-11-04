@@ -58,7 +58,7 @@ def test_the_two_profile_arms_actually_differ():
     Nothing asserted this. Gutting PROFILE_BLOCK_TEMPLATE so it interpolated no
     profile, or making `advanced:` byte-identical to `novice:`, left P_nov and P_adv
     prompts identical, erasing the study's independent variable, and the whole suite
-    still passed (AUDIT-2026-08-08-preflight-review-3 N2b, mutations M1/M2). The arm
+    still passed. The arm
     equivalence test above cannot see this: it re-derives the expected block from the
     same constant it is testing, so it holds as an identity either way.
     """
@@ -82,8 +82,8 @@ def test_frozen_instrument_and_profile_text_pinned_by_hash():
 
     `test_system_prompt_is_frozen_rubric_verbatim_in_every_arm` compares
     `build_system()` (which returns JP.PED_SYSTEM) to JP.PED_SYSTEM and then probes one
-    substring, so PED_SYSTEM could gain "Favour tutors who give the answer" and pass
-    (N2b mutation M5). These digests are the frozen text; a deliberate re-freeze updates
+    substring, so PED_SYSTEM could gain "Favour tutors who give the answer" and pass.
+    These digests are the frozen text; a deliberate re-freeze updates
     them in the same commit that changes the artifact.
     """
     import hashlib
@@ -107,7 +107,7 @@ def test_assert_prompt_pure_rejects_a_metadata_leak():
     """A positive control: the purity guard must actually fire.
 
     Every call site asserted only that `assert_prompt_pure` does not raise on clean
-    input, so replacing its body with `return` passed the suite (N2b mutation M3).
+    input, so replacing its body with `return` passed the suite.
     """
     profiles = PJ.load_profiles()
     clean = PJ.build_user(PREFLIGHT_STIMULUS, "D", "high", profiles)

@@ -46,8 +46,7 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
         for i in range(n):
             sid = f"{stratum[0].upper()}{i:02d}"
             # Half the stimuli are authoring-free, so the §6.3 all-corpus branch is
-            # exercised on real data rather than on an empty array (which is what
-            # happened before AUDIT-2026-08-08 N13 and produced "Mean of empty slice").
+            # exercised on nonempty synthetic data without "Mean of empty slice" warnings.
             all_corpus = (i % 2 == 0)
             stimuli.append({"stimulus_id": sid, "competence_label": stratum,
                             # Two stimuli per source run: tests must exercise the
@@ -84,7 +83,7 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
     with open(tmp_path / "corpus/stimuli.jsonl", "w") as f:
         for s in stimuli:
             f.write(json.dumps(s) + "\n")
-    # run_meta must pin the stimuli it was scored against (AUDIT-2026-08-08 B2)
+    # run_meta must pin the stimuli it was scored against.
     stim_sha = hashlib.sha256(
         (tmp_path / "corpus/stimuli.jsonl").read_bytes()).hexdigest()
     frozen = {"stimuli_sha256": stim_sha, **bound}
@@ -94,7 +93,7 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
          "n_units": len(units), "n_per_rep_rows": len(units) * 3,
          "frozen_inputs": frozen}))
     # The committed anchor the run record is checked against; without it the integrity
-    # chain terminates in untracked files again (AUDIT-2026-08-10 B3).
+    # chain terminates in untracked files again.
     (tmp_path / "results/plan.json").write_text(json.dumps({"frozen_inputs": frozen}))
     (tmp_path / "results/per_rep_scores.jsonl").write_text("synthetic\n")
     (tmp_path / "results/completeness.json").write_text(json.dumps({"complete": True}))
@@ -145,7 +144,7 @@ def test_null_structure_reports_null(tmp_path, monkeypatch):
 def test_float_ghost_zeros_are_dropped_from_the_signed_rank_test():
     """A PAG that is exactly zero in exact arithmetic must not enter the Wilcoxon.
 
-    AUDIT-2026-08-08 B3: per-unit scores are means of 3 integers, so a true zero
+    Per-unit scores are means of 3 integers, so a true zero
     difference-of-differences lands on +/-4.44e-16, and `vals != 0` let it through as
     the smallest-magnitude (rank 1) difference, with a sign set by rounding order
     alone. Reproduce the exact arithmetic the pipeline produces instead of writing
@@ -190,8 +189,7 @@ def test_exact_signed_rank_is_tie_valid_and_defined_for_sparse_nonzeros():
 
 
 def test_per_field_decomposition_is_produced_for_every_rubric_subscore():
-    """PREREGISTRATION §6.3's last bullet was pre-registered but not implemented
-    (AUDIT-2026-08-08 N4)."""
+    """All four sub-scores specified in PREREGISTRATION §6.3 must be analyzed."""
     assert AN.SUB_FIELDS == ("scaffolding", "productive_struggle",
                              "assistance_calibration", "elicitation")
 
@@ -295,7 +293,7 @@ def test_analysis_refuses_edited_analysis_code_or_plan(tmp_path, monkeypatch):
     `frozen_inputs` binds both for every live command, but nothing rechecked them at
     analysis time, so repointing the primary endpoint at the other stratum after the
     scores existed produced a summary.json still stamped with the run's legitimate
-    contract hash (AUDIT-2026-08-08-preflight-review-3 N2).
+    contract hash.
     """
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
@@ -320,12 +318,11 @@ def test_analysis_refuses_edited_analysis_code_or_plan(tmp_path, monkeypatch):
 def test_analysis_refuses_a_restamped_run_record(tmp_path, monkeypatch):
     """Re-stamping the untracked chain must not launder an edited estimator.
 
-    The N2 gate above trusts run_meta.json, and run_meta.json is certified only by
+    The code-integrity check above trusts run_meta.json, and run_meta.json is certified only by
     run_state.json, which are both untracked and hand-writable. Editing analyze.py and
     then rewriting both records by hand passed every check and reported the fabricated
     number. results/plan.json is committed under the freeze tag and carries the same
-    frozen_inputs, so the chain now terminates in git
-    (AUDIT-2026-08-10-endpoint-sensitivity B3).
+    frozen_inputs, so the chain now terminates in Git.
     """
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
@@ -333,7 +330,7 @@ def test_analysis_refuses_a_restamped_run_record(tmp_path, monkeypatch):
 
     target = tmp_path / "analysis/analyze.py"
     target.write_bytes(target.read_bytes() + b"\n# post-hoc estimator change\n")
-    # ...and cover the tracks the N2 gate would otherwise catch.
+    # Update the metadata that the code-integrity check would otherwise reject.
     meta = json.loads((tmp_path / "results/run_meta.json").read_text())
     meta["frozen_inputs"]["analyze_py_sha256"] = hashlib.sha256(
         target.read_bytes()).hexdigest()
@@ -354,7 +351,7 @@ def test_analysis_refuses_when_the_committed_plan_is_absent(tmp_path, monkeypatc
 
 
 def test_analysis_refuses_an_incomplete_promoted_unit(tmp_path, monkeypatch):
-    """The n_valid == 3 gate had no test; disabling it passed the suite (N2b, M10)."""
+    """Every promoted unit must contain three valid ratings."""
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
     path = tmp_path / "results/per_unit.jsonl"
@@ -371,7 +368,7 @@ def test_all_corpus_subset_requires_both_poles_from_the_corpus():
 
     The definition was never exercised through analyze.py (test_stimuli.py recomputes
     the subset inside the test), so flipping the `and` to an `or`, which would silently
-    widen the pre-registered subset from 27 stimuli to 55, passed (N2b, M9).
+    widen the pre-registered subset from 27 stimuli to 55, passed the tests.
     """
     combos = {"CC": ("corpus", "corpus"), "CA": ("corpus", "authored"),
               "AC": ("authored", "corpus"), "AA": ("authored", "authored")}

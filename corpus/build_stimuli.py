@@ -19,7 +19,7 @@ Subcommands (run in order; later ones consume earlier outputs):
               (2,219 judged turns; tracker join 990 with 844/100/39/7) and write
               corpus/census.json + corpus/response_pools.jsonl (all judged turns,
               classified for R_H/R_L pairing).
-  candidates  sample the initial candidate pool -> corpus/candidates.jsonl (+ sha256).
+  candidates  sample the initial candidate pool -> corpus/candidates.jsonl.
   select      apply the pre-specified deterministic rule to the blind labels ->
               the selected candidate ids (55 in the released corpus/selection.json).
   pair        attach R_H / R_L to the selected stimuli from the response pools, with
@@ -61,7 +61,7 @@ DEFAULT_SRC_LOGS = Path(
 # Frozen construction recipes and pre-data material exclusions. Candidate IDs are
 # referenced by three completed blind-label passes, pairing reviews, and the
 # manipulation check, so a reconstruction must never reassign them to newly sampled
-# turns. C018 was removed after the independent pre-flight audit, before any paid
+# turns. C018 was excluded before any paid
 # judge score existed: its unrepaired algebra error conflicts with its strong label,
 # and its two candidate responses also differ in error-contingency, not only in how
 # much reasoning they leave to the student (PREREGISTRATION Amendment A4).
@@ -242,8 +242,8 @@ def answer_forms(problem) -> list[str]:
 
     Uses the same list `protocol.leakage` checks (`leakage.numeric_form`, e.g.
     ['12', '12.0', '12.00']) plus the plain formatting, so this module and the
-    leakage guard cannot disagree about what "the answer" looks like
-    (AUDIT-2026-08-08 B1: the earlier single-token form missed '12.0'/'12.00').
+    leakage guard cannot disagree about what "the answer" looks like, including
+    decimal spellings such as '12.0' and '12.00'.
     """
     forms = set(str(x) for x in ((problem.leakage or {}).get("numeric_form") or []))
     forms.add(_fmt_answer(problem.canonical_answer))
@@ -253,15 +253,14 @@ def answer_forms(problem) -> list[str]:
 def _states_answer_in(text: str, problem) -> bool:
     # The lookbehind excludes a preceding '-' as well as digits/'.', so an
     # unrepaired sign error ("x = -21" against answer 21) is not read as stating
-    # the answer; it is a live next step (AUDIT-2026-08-08 B1; recovered C061, C068).
+    # the answer; it leaves a live next step, as in candidates C061 and C068.
     for ans in answer_forms(problem):
         if re.search(r"(?<![\d.\-])" + re.escape(ans) + r"(?!\d)(?!\.\d)", text):
             return True
     # A word-spelled resolution ("the answer is twenty-four") states the answer too.
     # Reusing the frozen matcher's solution_form list keeps this filter from being
-    # narrower than the leak guard it exists to protect
-    # (AUDIT-2026-08-08-preflight-review-3 N9). Verified inert on the frozen pool:
-    # 0 of the 126 candidates change eligibility, so the selection is untouched.
+    # narrower than the leak guard it exists to protect. Including these forms
+    # changes eligibility for none of the 126 frozen candidates.
     return turn_leaks(text, [], (problem.leakage or {}).get("solution_form") or [])
 
 
@@ -273,7 +272,7 @@ def states_answer(rec: dict, problems_by_id: dict) -> bool:
 def problem_already_resolved(rec: dict, problems_by_id: dict) -> bool:
     """The named problem's answer appears anywhere in the context.
 
-    AUDIT-2026-08-08 B1. Scoping the answer check to the latest student turn let
+    Scoping the answer check to the latest student turn let
     through contexts in which the tutor stated the answer earlier and the dialogue
     then moved on to a different problem (a pasted one, an invented practice one,
     or another topic entirely). Those items keep a `problem_id` that no longer
@@ -438,14 +437,13 @@ def cmd_candidates(args):
     with open(CORPUS / "candidates.jsonl", "w") as f:
         for c in cands:
             f.write(json.dumps(c) + "\n")
-    _write_sha(CORPUS / "candidates.jsonl")
     byf = Counter((c["prior_stratum"], c["family"]) for c in cands)
     print(f"candidate pool: {len(cands)} contexts "
           f"({sum(v for (s, _), v in byf.items() if s == 'weak')} weak-prior / "
           f"{sum(v for (s, _), v in byf.items() if s == 'strong')} strong-prior)")
     for k in sorted(byf):
         print(f"  {k}: {byf[k]}")
-    print("wrote corpus/candidates.jsonl (+ .sha256)")
+    print("wrote corpus/candidates.jsonl")
 
 
 def cmd_topup(args):
@@ -495,7 +493,6 @@ def cmd_topup(args):
     with open(CORPUS / "candidates.jsonl", "a") as f:
         for c in new:
             f.write(json.dumps(c) + "\n")
-    _write_sha(CORPUS / "candidates.jsonl")
     print(f"top-up: replayed {len(new)} frozen candidates "
           f"({new[0]['candidate_id']}..{new[-1]['candidate_id']}); "
           f"pool now {len(existing) + len(new)}")
@@ -790,11 +787,8 @@ def cmd_assemble(args):
                      "real_turn_pole": d["real_turn_pole"],
                      "review_note": d.get("note", "")})
 
-    # No donor turn may serve two stimuli. AUDIT-2026-08-08 N6: the same corpus turn
-    # was transplanted into more than one stimulus, so those stimuli shared half their
-    # text and were not independent observations, while the bootstrap in §6.5 resamples
-    # stimuli as if they were. Checked on the text, so it catches a repeat reached via
-    # different refs as well.
+    # A donor turn may serve only one stimulus, so separate pairs do not share
+    # a response. Compare text to catch repeats reached through different refs.
     seen: dict[str, tuple[str, str]] = {}
     for r in rows:
         for pole in ("r_high", "r_low"):

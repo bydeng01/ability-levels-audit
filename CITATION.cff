@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "label-vs-evidence: profile anchoring in pedagogy-aware LLM judges"
+title: "Difference-in-Differences on a Censored Rating Scale Can Manufacture an Effect"
 message: >-
   If you use this repository — the code, the frozen study materials, or the
   released results — please cite the paper below.
@@ -7,10 +7,10 @@ type: software
 license: MIT
 repository-code: "https://github.com/bydeng01/ability-levels-audit"
 abstract: >-
-  Pre-registered audit of whether a pedagogy-aware LLM judge grounds its rating
-  in a learner's demonstrated competence or anchors on the learner profile it is
-  shown. Ships the frozen stimuli, labels, judge instrument, per-rep provenance
-  and the registered analysis for the 990-call study.
+  Code and data for a pre-registered audit of profile influence on an LLM
+  pedagogy judge. The study examines how a bounded rating scale can turn a
+  common severity shift into an observed interaction. Includes 55 frozen
+  contexts, 990 accepted ratings, construction records, and offline analyses.
 keywords:
   - LLM-as-a-judge
   - automated evaluation

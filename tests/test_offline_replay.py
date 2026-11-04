@@ -160,8 +160,7 @@ def test_replay_reports_a_tampered_promoted_result_without_overwriting(tmp_resul
     `--offline-cache-only` used to os.replace its rebuild over whatever was promoted, so
     editing the promoted scores (and refreshing run_state's manifest, which is stored in
     the very file it certifies) was reverted without a word, so the one tool that could
-    detect the edit destroyed the evidence of it
-    (AUDIT-2026-08-08-preflight-review-3 N1).
+    detect the edit destroyed the evidence of it.
     """
     _needs_stimuli()
     spec = RS.judge_spec()

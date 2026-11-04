@@ -6,96 +6,146 @@
 [![arXiv](https://img.shields.io/badge/arXiv-2608.27309-b31b1b.svg)](https://arxiv.org/abs/2608.27309)
 [![Docker](https://img.shields.io/badge/Docker-supported-2496ED.svg?logo=docker&logoColor=white)](Dockerfile)
 
-Code and released data for *Difference-in-Differences on a Censored Rating Scale
-Can Manufacture an Effect: Evidence from a Pre-Registered LLM-Judge Audit*
-([paper](https://arxiv.org/abs/2608.27309)). Accepted to the NewInML Workshop at
-NeurIPS 2026.
+[Reproduce the results](#reproduce-the-released-analysis) · [Study protocol](protocol/README.md)
 
-This repository contains the frozen study materials, 990 accepted judge ratings,
-request records, and code to reproduce the analyses and figures. See the
-[paper](https://arxiv.org/abs/2608.27309) for the study design and results.
+Code and data for *Difference-in-Differences on a Censored Rating Scale Can
+Manufacture an Effect: Evidence from a Pre-Registered LLM-Judge Audit*, accepted
+to the NewInML Workshop at NeurIPS 2026.
+
+## What the paper asks
+
+LLM-judge audits often compare the score gap between two responses across matched
+conditions. This difference in differences is meant to isolate a change in the
+judge's preference. But a bounded rating scale can create that interaction: a
+condition that shifts both underlying evaluations downward by the same amount
+can lower one score while the other is already at the scale floor. The observed
+gap changes even when the underlying preference does not.
+
+We derive this mechanism and examine it in a pre-registered audit of a pedagogy
+judge. Each of 55 algebra tutoring contexts has two candidate replies: a
+high-scaffolding reply leaves the next reasoning step to the student; a
+low-scaffolding reply performs it for them. The judge rates both replies with no
+learner profile, a novice profile, or an advanced
+profile. Three repetitions per condition produce 990 accepted ratings on a
+five-point scale. The contexts cover six problems and 23 source tutoring runs;
+inference uses source-run means.
+
+The primary endpoint, the Profile Anchoring Gap (PAG), is the high-minus-low
+score gap under the novice profile minus that under the advanced profile, on
+contexts labelled as showing weak competence.
+
+## Main findings
+
+- **The primary analysis did not detect a profile effect on scaffolding
+  preference.** PAG was +0.085 points (95% BCa interval −0.167 to +0.353;
+  exact signed-rank p = 0.684).
+  This interval does not establish equivalence or absence of an effect.
+- **Productive struggle was the only nominally significant secondary
+  interaction:** +0.378 points (p = 0.00195). On 17 of the 30 weak-stratum
+  contexts, the low-scaffolding reply scored at the floor in every condition, so
+  the interaction reduces to the score change of the other reply.
+- **A post-hoc construction reproduced 79–85% of that interaction** using a
+  common severity shift and the scale floor, with zero underlying differential
+  preference. This counterexample shows why the observed interaction alone does
+  not identify latent preference; the percentage is not an estimate of how much
+  of the real effect was caused by censoring.
+
+The practical check is to inspect floor and ceiling rates and the score change
+of each response before interpreting the double difference. The empirical study
+covers one judge and rubric. Its profiles combine stated ability with assistance
+needs, so profile influence also admits a calibration interpretation. The
+[protocol notes](protocol/README.md) retain the construction limits and the
+post-run correction to the original censoring assumption.
 
 ## Reproduce the released analysis
 
-Use Python 3.12.8 and the pinned dependencies. From the repository root:
+Use **Python 3.12.8** with the pinned dependencies. Run these commands from the
+repository root, with `python3.12` pointing to that version:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
-python3 analysis/analyze.py
-python3 analysis/diagnostics.py
-python3 analysis/simulations.py
-python3 analysis/robustness_checks.py
-python3 analysis/figures/fig1.py
-python3 analysis/figures/fig2.py
-python3 analysis/figures/fig3.py
+python corpus/build_stimuli.py verify
+python analysis/analyze.py
 ```
 
-After dependency installation, these commands run offline without an API key.
-Analysis outputs go to `analysis/out/`; figures go to `analysis/figures/`.
-`analyze.py` implements the frozen registered analysis. `diagnostics.py` adds
-registered diagnostics and separately labelled post-hoc analyses; `simulations.py`,
-`robustness_checks.py` and Figures 2–3 are exploratory.
+After installation, reproduction runs offline and needs no API key. The analysis
+checks the frozen inputs and released result records before calculating
+statistics. It writes `analysis/out/summary.json` and
+`analysis/out/per_stimulus_deltas.csv`; the primary result is under
+`primary_PAG_weak` in the summary.
 
-The instrument test-retest comparison in `diagnostics.py` and the second-judge check
-in `robustness_checks.py` also need the companion study's per-turn results. Set
-`SRC_RESULTS=/path/to/conv-vs-ped-tutor/results` to supply them. Those comparisons
-are skipped when those files are unavailable.
-Figure PDF checks use Poppler's `pdfinfo`, `pdffonts`, and `pdftotext`; missing
-tools are reported by the scripts. See [figure maintenance](analysis/figures/FIGURE_SPEC.md).
-
-Verify the released materials and run the offline tests:
+To reproduce the diagnostics, exploratory analyses and all three figures:
 
 ```bash
-python3 corpus/build_stimuli.py verify
-python3 -m pytest tests/ -q
+python analysis/diagnostics.py
+python analysis/simulations.py
+python analysis/robustness_checks.py
+python analysis/figures/fig1.py
+python analysis/figures/fig2.py
+python analysis/figures/fig3.py
 ```
 
-The reconstruction check uses the source logs included in `corpus/logs/`.
-The tests include a 990-call mock run and cache replay checks.
+| Entry point | Output and analysis status |
+|---|---|
+| `analysis/analyze.py` | Frozen registered estimates in `analysis/out/summary.json`. |
+| `analysis/diagnostics.py` | `analysis/out/diagnostics.json`; registered diagnostics and explicitly marked post-hoc analyses. |
+| `analysis/simulations.py` | `analysis/out/simulations.json`; exploratory bootstrap coverage, seed sensitivity and test rejection rates. |
+| `analysis/robustness_checks.py` | `analysis/out/robustness_checks.json`; exploratory multiplicity, floor and ordered-probit checks. |
+| `analysis/figures/fig{1,2,3}.py` | Figures in `analysis/figures/`; Figure 1 shows registered estimates with an exploratory power band; Figures 2–3 are exploratory. |
 
-Alternatively, build the frozen Python 3.12.8 container:
+The test–retest comparison and second-judge check additionally require per-turn
+scores from [the companion study](https://github.com/bydeng01/conv-vs-ped-tutor).
+Run `export SRC_RESULTS=/path/to/conv-vs-ped-tutor/results` before diagnostics and
+robustness checks to include those comparisons. They are skipped when the files
+are unavailable; the remaining analyses use the data in this repository.
+
+Figure PDF checks use Poppler's `pdfinfo`, `pdffonts` and `pdftotext`. The scripts
+report missing tools. See [figure maintenance](analysis/figures/FIGURE_SPEC.md)
+for layout checks.
+
+Run the offline test suite:
+
+```bash
+python -m pytest tests/ -q
+```
+
+The tests reconstruct the candidate selection and response pairs, check the
+frozen inputs, and exercise scoring and cache replay with 990 mock calls.
+
+A container with Python 3.12.8 is also provided:
 
 ```bash
 docker build -t ability-levels-audit .
 docker run --rm ability-levels-audit
-docker run --rm ability-levels-audit python analysis/analyze.py
+docker run --rm -v "$PWD/analysis/out:/study/analysis/out" \
+  ability-levels-audit python analysis/analyze.py
 ```
 
-[CI](.github/workflows/ci.yml) checks offline reproduction and the Docker build.
+The default container command runs the tests. The final command saves the analysis
+to `analysis/out/` on the host. [CI](.github/workflows/ci.yml) runs offline
+reproduction and checks the container build.
 
-## Repository layout
+## Data and provenance
 
-```text
-vendor/       companion-study code, configuration, rubric, and provenance hashes
-corpus/       frozen stimuli, construction records, and source logs
-labeling/     rubric, blind batches, per-rep labels, and the v1 archive
-profiles/     frozen novice and advanced profile texts
-judging/      judge instrument and paid-run controller
-analysis/     registered estimator, diagnostics, simulations, and figures
-results/      released ratings, request records, cache, manifests, and run metadata
-protocol/     frozen pre-registration, amendments, and historical review evidence
-tests/        offline tests
-```
+| Path | Contents |
+|---|---|
+| [corpus/](corpus/) | Frozen contexts and reply pairs, construction records, and source logs used for reconstruction. |
+| [labeling/](labeling/) | Competence rubric, blind annotation batches, per-pass labels, and the earlier rubric and labels. |
+| [profiles/](profiles/) | Frozen novice and advanced profile texts. |
+| [results/](results/) | Accepted ratings, raw judge responses, cache, manifests and run metadata. |
+| [vendor/](vendor/) | Companion-study code, algebra problems and reference answers, configuration and rubric; see [source provenance](vendor/PROVENANCE.md). |
+| [protocol/](protocol/README.md) | Pre-registration, design amendments and interpretation corrections. |
+| [judging/](judging/README.md) | Judge instrument and original paid-run workflow. |
 
-## Frozen records
-
-The study inputs and analysis are bound by
-[`results/frozen_inputs.sha256`](results/frozen_inputs.sha256) and the run contract.
-`analysis/analyze.py` verifies the analysis and protocol hashes, result hashes,
-cache and wire records, and the complete 55 × 3 × 2 result grid before analysis.
-The [vendored provenance record](vendor/PROVENANCE.md) identifies the source copies.
-
-The [protocol index](protocol/README.md) distinguishes the unchanged frozen
-pre-registration from edited public excerpts of historical reviews. Amendments
-and corrections are recorded in the [decisions log](protocol/decisions-log.md).
-Candidate pools, blind review packets and earlier labels remain available as
-construction evidence; the offline tests replay the released selection and pairing.
-
-See the [original run workflow](judging/README.md) for paid-run requirements and
-corpus-building commands.
+The pre-registration, scoring instrument and registered estimator remain as
+executed. Checksums used by the reconstruction, run and analysis checks are
+retained with their artifacts. Source logs, annotation decisions and raw judge
+responses document how the materials and ratings were obtained. The
+[design record](protocol/decisions-log.md) describes the Claude-family annotation
+passes, rubric revision and response-pairing procedure.
 
 ## Citation
 

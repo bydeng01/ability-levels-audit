@@ -1,6 +1,6 @@
 """The freeze must be enforced by the code, not only by the sidecar files.
 
-AUDIT-2026-08-08 B2: `frozen_inputs()` and `contract_sha256()` used to read the
+`frozen_inputs()` and `contract_sha256()` used to read the
 text of `corpus/stimuli.sha256` / `labeling/labels.sha256` instead of hashing the
 artifacts, so editing either artifact left the contract, the cache stamp and
 `run_meta.json` completely unchanged. These tests fail if that regresses.
