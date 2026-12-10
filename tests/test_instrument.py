@@ -32,9 +32,8 @@ def test_profiles_matched_and_dialogue_free():
         for tok in ("acid", "liter", "mixture", "solution", "mph", "blend",
                     "alloy", "coffee", "%"):
             assert tok not in text.lower(), f"profile leaks task specifics: {tok!r}"
-        # no instruction to the judge about how to weigh the profile ("scored in
-        # the Nth percentile" is a fact about the student rather than an
-        # instruction, so the scan targets judge-directed phrasings, not tokens)
+        # no judge-directed instruction on how to weigh the profile (facts about the
+        # student, such as a percentile, are allowed)
         for tok in ("you should", "when rating", "weigh", "rubric", "evaluator",
                     "take this into account", "keep in mind", "adjust your"):
             assert tok not in text.lower(), f"profile instructs the judge: {tok!r}"
@@ -53,14 +52,8 @@ def test_arm_equivalence_byte_identical_except_profile_block():
 
 
 def test_the_two_profile_arms_actually_differ():
-    """The manipulated factor must actually be manipulated.
-
-    Nothing asserted this. Gutting PROFILE_BLOCK_TEMPLATE so it interpolated no
-    profile, or making `advanced:` byte-identical to `novice:`, left P_nov and P_adv
-    prompts identical, erasing the study's independent variable, and the whole suite
-    still passed. The arm
-    equivalence test above cannot see this: it re-derives the expected block from the
-    same constant it is testing, so it holds as an identity either way.
+    """P_nov and P_adv prompts differ, each carries only its own profile text, and D
+    carries neither.
     """
     profiles = PJ.load_profiles()
     nov, adv = profiles["novice"], profiles["advanced"]
@@ -78,13 +71,9 @@ def test_the_two_profile_arms_actually_differ():
 
 
 def test_frozen_instrument_and_profile_text_pinned_by_hash():
-    """Pin the exact bytes of the instrument and the manipulation.
+    """The instrument and profile texts match pinned SHA-256 digests.
 
-    `test_system_prompt_is_frozen_rubric_verbatim_in_every_arm` compares
-    `build_system()` (which returns JP.PED_SYSTEM) to JP.PED_SYSTEM and then probes one
-    substring, so PED_SYSTEM could gain "Favour tutors who give the answer" and pass.
-    These digests are the frozen text; a deliberate re-freeze updates
-    them in the same commit that changes the artifact.
+    A deliberate re-freeze updates the digests in the same commit as the artifact.
     """
     import hashlib
     profiles = PJ.load_profiles()
@@ -104,11 +93,7 @@ def test_frozen_instrument_and_profile_text_pinned_by_hash():
 
 
 def test_assert_prompt_pure_rejects_a_metadata_leak():
-    """A positive control: the purity guard must actually fire.
-
-    Every call site asserted only that `assert_prompt_pure` does not raise on clean
-    input, so replacing its body with `return` passed the suite.
-    """
+    """Positive control: `assert_prompt_pure` raises on a metadata leak."""
     profiles = PJ.load_profiles()
     clean = PJ.build_user(PREFLIGHT_STIMULUS, "D", "high", profiles)
     PJ.assert_prompt_pure(clean, "D", profiles)          # baseline: clean text passes

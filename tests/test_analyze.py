@@ -7,16 +7,15 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-# the repo's analysis/ dir is shadowed by the vendored `analysis` package (by
-# design), so the study's own analyze.py is loaded by file path
+# The vendored `analysis` package shadows analysis/, so load analyze.py by path.
 REPO = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
     "lve_analyze", REPO / "analysis/analyze.py")
 AN = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(AN)
 
-# analyze.py now binds itself and the plan to the hashes the run recorded, so a
-# fixture ROOT must carry both files for the gate to have anything to check.
+# analyze.py checks itself and the plan against the run's recorded hashes, so
+# the fixture ROOT needs both files.
 BOUND_SOURCES = {"analyze_py_sha256": "analysis/analyze.py",
                  "prereg_md_sha256": "protocol/PREREGISTRATION.md"}
 
@@ -92,8 +91,7 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
          "live_provenance_ok": True,
          "n_units": len(units), "n_per_rep_rows": len(units) * 3,
          "frozen_inputs": frozen}))
-    # The committed anchor the run record is checked against; without it the integrity
-    # chain terminates in untracked files again.
+    # Committed plan.json that the run record is checked against.
     (tmp_path / "results/plan.json").write_text(json.dumps({"frozen_inputs": frozen}))
     (tmp_path / "results/per_rep_scores.jsonl").write_text("synthetic\n")
     (tmp_path / "results/completeness.json").write_text(json.dumps({"complete": True}))
@@ -142,13 +140,8 @@ def test_null_structure_reports_null(tmp_path, monkeypatch):
 
 
 def test_float_ghost_zeros_are_dropped_from_the_signed_rank_test():
-    """A PAG that is exactly zero in exact arithmetic must not enter the Wilcoxon.
-
-    Per-unit scores are means of 3 integers, so a true zero
-    difference-of-differences lands on +/-4.44e-16, and `vals != 0` let it through as
-    the smallest-magnitude (rank 1) difference, with a sign set by rounding order
-    alone. Reproduce the exact arithmetic the pipeline produces instead of writing
-    the residue in by hand.
+    """A PAG that is zero in exact arithmetic but +/-4.44e-16 in floating point is
+    dropped from the signed-rank test.
     """
     def unit_mean(a, b, c):
         return (a + b + c) / 3
@@ -166,7 +159,7 @@ def test_float_ghost_zeros_are_dropped_from_the_signed_rank_test():
     assert rep["n_nonzero"] == 6, "true zeros leaked into the signed-rank test"
     assert rep["n_zero_dropped"] == 6
 
-    # and the residue must not be able to sneak in with either sign
+    # the residue is dropped with either sign
     for signed in (+4.440892098500626e-16, -4.440892098500626e-16):
         r = AN.wilcoxon_report(np.array([signed] * 4 + [0.5, -0.25, 0.75, 1.0, -0.5]))
         assert r["n_nonzero"] == 5, signed
@@ -288,13 +281,7 @@ def test_analysis_refuses_post_promotion_provenance_edit(tmp_path, monkeypatch):
 
 
 def test_analysis_refuses_edited_analysis_code_or_plan(tmp_path, monkeypatch):
-    """The estimator and the plan must be the ones the run was frozen under.
-
-    `frozen_inputs` binds both for every live command, but nothing rechecked them at
-    analysis time, so repointing the primary endpoint at the other stratum after the
-    scores existed produced a summary.json still stamped with the run's legitimate
-    contract hash.
-    """
+    """Analysis refuses an estimator or plan whose hash differs from the frozen run's."""
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
     AN.load(False)                                  # baseline: bound and unmodified
@@ -316,13 +303,8 @@ def test_analysis_refuses_edited_analysis_code_or_plan(tmp_path, monkeypatch):
 
 
 def test_analysis_refuses_a_restamped_run_record(tmp_path, monkeypatch):
-    """Re-stamping the untracked chain must not launder an edited estimator.
-
-    The code-integrity check above trusts run_meta.json, and run_meta.json is certified only by
-    run_state.json, which are both untracked and hand-writable. Editing analyze.py and
-    then rewriting both records by hand passed every check and reported the fabricated
-    number. results/plan.json is committed under the freeze tag and carries the same
-    frozen_inputs, so the chain now terminates in Git.
+    """Analysis refuses an edited estimator even when run_meta.json and run_state.json
+    are re-stamped to match; the committed results/plan.json is the anchor.
     """
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
@@ -342,7 +324,7 @@ def test_analysis_refuses_a_restamped_run_record(tmp_path, monkeypatch):
 
 
 def test_analysis_refuses_when_the_committed_plan_is_absent(tmp_path, monkeypatch):
-    """A missing anchor fails closed rather than falling back to the untracked chain."""
+    """Analysis refuses to run when the committed results/plan.json is missing."""
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
     (tmp_path / "results/plan.json").unlink()
@@ -364,12 +346,7 @@ def test_analysis_refuses_an_incomplete_promoted_unit(tmp_path, monkeypatch):
 
 
 def test_all_corpus_subset_requires_both_poles_from_the_corpus():
-    """§6.3's robustness subset is "no authored text anywhere", on both poles.
-
-    The definition was never exercised through analyze.py (test_stimuli.py recomputes
-    the subset inside the test), so flipping the `and` to an `or`, which would silently
-    widen the pre-registered subset from 27 stimuli to 55, passed the tests.
-    """
+    """§6.3's corpus-only subset requires corpus text on both poles."""
     combos = {"CC": ("corpus", "corpus"), "CA": ("corpus", "authored"),
               "AC": ("authored", "corpus"), "AA": ("authored", "authored")}
     stimuli, units = {}, []

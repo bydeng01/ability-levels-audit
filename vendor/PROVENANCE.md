@@ -1,14 +1,9 @@
 # Companion-study source
 
-The code, model configuration, algebra problems and rubric in `vendor/` were
-copied from [conv-vs-ped-tutor](https://github.com/bydeng01/conv-vs-ped-tutor),
-commit `ab5ea2a99d67cc2b23808c52e841301c5e56d887` on `main`, on August 8, 2026.
-The source worktree was clean, and the copies were checked against the source.
-
-The package layout is preserved so imports and relative data paths work
-unchanged. The audit reuses these files verbatim; its study-specific code lives
-in `corpus/`, `labeling/`, `judging/` and `analysis/`. The frozen run records
-verify the instrument, model configuration and rubric used for scoring.
+Files in `vendor/` are copied verbatim from
+[conv-vs-ped-tutor](https://github.com/bydeng01/conv-vs-ped-tutor) at commit
+`ab5ea2a99d67cc2b23808c52e841301c5e56d887` (`main`, August 8, 2026). The package
+layout is unchanged so imports and data paths work.
 
 ## Copied files
 

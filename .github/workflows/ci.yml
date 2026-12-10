@@ -56,10 +56,9 @@ jobs:
       - name: Manifest and plan (zero provider calls)
         run: python judging/run_study.py --manifest-only
 
-      # --manifest-only rederives these two from the committed frozen inputs;
-      # they must come back byte-identical. plan.json is excluded on purpose:
-      # contract_sha256 binds the interpreter and SDK build, which the runner
-      # does not reproduce to the patch level.
+      # --manifest-only rederives these two from the frozen inputs; they must be
+      # byte-identical. plan.json is excluded: its contract_sha256 includes the
+      # interpreter and SDK build, which the runner does not match to the patch level.
       - name: Frozen inputs have not drifted
         run: git diff --exit-code -- results/input_manifest.jsonl results/frozen_inputs.sha256
 
@@ -79,9 +78,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # python:3.12.8-slim is the exact interpreter the protocol froze; the job
-      # above runs whatever 3.12.x the runner ships, so this is the only check
-      # that the frozen environment itself still reproduces.
+      # Runs the suite in python:3.12.8-slim, the frozen interpreter; the job above
+      # uses the runner's 3.12.x.
       - name: Build the image
         run: docker build -t ability-levels-audit .
 

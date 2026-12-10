@@ -88,7 +88,7 @@ def resolve_serif() -> str:
 
 
 def apply() -> str:
-    """Install the house style. Call once, before creating any figure."""
+    """Apply the shared rcParams. Call once before creating any figure."""
     serif = resolve_serif()
     plt.rcParams.update({
         # -- embedding: no Type 3 anywhere, editable text in SVG ------------
@@ -152,11 +152,7 @@ def apply() -> str:
 
 
 def figsize_for(frac_linewidth: float, aspect: float = 0.72) -> tuple[float, float]:
-    """Canvas size for a figure included at ``width=<frac>\\linewidth``.
-
-    Authoring at exactly the displayed width is what makes the rendered point
-    sizes above true.  ``aspect`` is height/width.
-    """
+    """Canvas size for a figure included at ``width=<frac>\\linewidth``; ``aspect`` is height/width."""
     if not 0 < frac_linewidth <= 1.0:
         raise ValueError("frac_linewidth must be in (0, 1]")
     w = TEXTWIDTH_IN * frac_linewidth
@@ -176,10 +172,8 @@ def tidy(ax) -> None:
 def save(fig, out_dir: Path, stem: str, *, formats=("pdf", "svg", "png")) -> list[Path]:
     """Write the figure at its declared canvas size.
 
-    ``bbox_inches='tight'`` is deliberately avoided: it crops to the drawn
-    content, which silently changes the output width and reintroduces the scale
-    drift this module exists to prevent.  Lay the figure out with constrained
-    layout or explicit margins instead.
+    Does not use ``bbox_inches='tight'``, which crops to the drawn content and changes
+    the width.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
@@ -191,13 +185,10 @@ def save(fig, out_dir: Path, stem: str, *, formats=("pdf", "svg", "png")) -> lis
 
 
 def scan_text(path: Path, gap_pt: float = 0.6) -> list[str]:
-    """Find text that will not survive printing: runs off the canvas, or runs
-    into another run.
-
-    Checks word boxes for canvas overflow and pairwise overlap greater than
+    """Find text that runs off the canvas or overlaps other text by more than
     ``gap_pt`` in both axes.
 
-    Needs poppler's ``pdftotext``; returns a "skipped" note if it is absent.
+    Needs Poppler's ``pdftotext``; returns a "skipped" note without it.
     """
     import re
     import subprocess
@@ -233,11 +224,9 @@ def scan_text(path: Path, gap_pt: float = 0.6) -> list[str]:
 
 
 def verify_pdf(path: Path, expect_width_in: float, tol_pt: float = 0.75) -> list[str]:
-    """Post-build submission checks. Returns a list of problems (empty == clean).
+    """Check page width, embedded font types, and clipped or overlapping text.
 
-    Checks the three things that cannot be seen by looking at the figure: the
-    page width (hence the LaTeX scale factor), the embedded font types, and
-    whether any text is clipped or overprinted.
+    Returns a list of problems (empty if none).
     """
     import re
     import subprocess

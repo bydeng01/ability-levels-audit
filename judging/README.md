@@ -1,41 +1,38 @@
-# Original paid-run workflow and corpus-building commands
+# Paid run
 
-Run these commands from the repository root. For offline reproduction of the
-released results, use the [repository README](../README.md#reproduce-the-released-analysis).
-A new paid run needs its own reviewed study checkout and frozen inputs; the
-released results directory already contains the completed study.
+Commands used for the original paid run. The completed run is already in `results/`;
+to reproduce the analysis offline, see the [main README](../README.md#reproduce).
 
-Live calls require `ANTHROPIC_API_KEY`, a clean worktree, and a `prereg-final-*`
-tag at `HEAD`. The judge is configured in `vendor/configs/models.yaml`. The
-persisted spend ledger defaults to a $40 lifetime cap, which cannot be raised on
-resume. The cache supports resumption; result promotion requires three valid
-repetitions for every unit.
+## Requirements
 
-After committing and tagging the study inputs, the original sequence was:
+- `ANTHROPIC_API_KEY`
+- A clean worktree with a `prereg-final-*` tag at `HEAD`
+- Judge settings in `vendor/configs/models.yaml`
+
+## Run
 
 ```bash
 python3 judging/run_study.py --preflight  # two synthetic provider calls
-python3 judging/run_study.py --pilot 12  # paid pilot; cached for the full run
-python3 judging/run_study.py             # complete and promote the run
+python3 judging/run_study.py --pilot 12   # paid pilot, cached for the full run
+python3 judging/run_study.py              # full run
 ```
 
-Every live command after preflight requires `HEAD` to match the preflight commit.
-Do not commit between preflight and completion. The same check limits live
-`--offline-cache-only` replay to the original run checkout; it does not work at a
-later release commit. The release includes `results/preflight/resolved_config.json`;
-the frozen runner's comment that this record is untracked describes the earlier
-checkout. Publishing the record does not remove the commit-match requirement.
+- After preflight, `HEAD` must stay at the preflight commit until the run completes.
+  Live `--offline-cache-only` replay therefore works only in the original checkout.
+- Total spending is capped at $40, including resumed runs.
+- Interrupted runs resume from the cache. Results are promoted only when every unit
+  has three valid ratings.
 
-`--judge-backend mock` exercises the pipeline with synthetic,
-unreportable scores. `--manifest-only` makes no provider calls but rewrites the
-plan and manifests in `results/`, so use a separate checkout for that check.
+Other options:
 
-Rebuilding the full corpus census requires the companion study's source logs:
+- `--judge-backend mock`: synthetic scores, for testing the pipeline.
+- `--manifest-only`: no provider calls; rewrites the plan and manifests in
+  `results/`, so use a separate checkout.
+
+## Corpus census
 
 ```bash
-SRC_LOGS=/path/to/conv-vs-ped-tutor/logs \
-  python3 corpus/build_stimuli.py census
+SRC_LOGS=/path/to/conv-vs-ped-tutor/logs python3 corpus/build_stimuli.py census
 ```
 
-The public `verify` command instead uses the included source-log subset to
-reconstruct the released stimuli.
+Needs the companion study's source logs. `verify` uses the subset in `corpus/logs/`.

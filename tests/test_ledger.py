@@ -10,20 +10,9 @@ from judging.run_study import (Breaker, SpendLedger, BREAKER_WARMUP,
 def _isolate_results_namespace(tmp_path, monkeypatch):
     """Point the runner's module-global RESULTS at a scratch dir for every test here.
 
-    These tests already put their ledger in `tmp_path`, but `SpendLedger._load` checks
-    for a live wire log at the module-global `RESULTS / "wire" / "calls.jsonl"` rather
-    than at a path derived from the ledger under test. That is correct in production (there is
-    exactly one results namespace) but it couples the tests to the real one: once an
-    actual paid run has written `results/wire/calls.jsonl`, every `tmp_path` ledger is
-    "missing beside a wire log with LIVE requests" and five tests here fail. That is
-    exactly what happened after the 2026-08-10 run, and it would have made
-    `pytest tests/ -q` fail on any clone of the released repository, contradicting
-    README's own reproduce instructions.
-
-    Scope is deliberately this file only, and it changes no production code path; the
-    guard itself is still exercised, against a scratch namespace instead of the
-    operator's real one. `tests/` is not a frozen input and is not bound by
-    `contract_sha256`, so this does not touch the run's provenance.
+    `SpendLedger._load` looks for a live wire log at `RESULTS / "wire" / "calls.jsonl"`;
+    without this, the released run's wire log would make these tests fail. Production
+    code paths are unchanged.
     """
     import judging.run_study as _rs
     scratch = tmp_path / "results"
@@ -84,12 +73,8 @@ def test_crash_leaves_precharge_committed(tmp_path):
 
 
 def test_mock_rows_never_consume_the_live_allowance(tmp_path):
-    """A crashed mock rehearsal's outstanding pre-charge must not eat the live budget.
-
-    The old version settled the mock charge to $0.00 before asserting, so
-    `live.settled == 0.0` held whether or not the ledger partitioned rows by backend,
-    so changing the partition to `if True:` passed the whole suite. An unsettled
-    mock charge, as a crashed rehearsal would leave, exercises the partition.
+    """An unsettled mock pre-charge, as a crashed rehearsal leaves, does not reduce the
+    live budget.
     """
     p = tmp_path / "ledger.json"
     mock = SpendLedger(p, cap_usd=1.0, backend="mock")
@@ -169,12 +154,8 @@ def test_breaker_tolerates_healthy_rate():
 
 
 def test_reply_without_usage_is_refused_and_retried_not_crashed(tmp_path, monkeypatch):
-    """A degraded reply with no usage accounting must be refused, then retried.
-
-    `degraded_reason` has a "missing usage accounting" branch that could never run: the
-    cost line above it multiplied `None` by a float and raised TypeError, killing the
-    run after the request had been billed and before the wire row was written, so the
-    refuse-and-retry the module docstring promises never happened.
+    """A reply with no usage accounting is refused and retried, and its cost is settled
+    at the full reservation.
     """
     import judging.run_study as RS
     from analysis import judge_pedagogy as JP

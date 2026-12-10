@@ -1,14 +1,10 @@
-# The frozen offline environment for this study.
+# Offline environment: Python 3.12.8 (protocol/decisions-log.md) and the pinned
+# requirements.txt. No API key and no provider calls; the paid run is not
+# available in the container.
 #
 #   docker build -t ability-levels-audit .
-#   docker run --rm ability-levels-audit                              # offline suite
-#   docker run --rm ability-levels-audit python analysis/analyze.py   # the numbers
-#
-# Python 3.12.8 is the interpreter the protocol froze (protocol/decisions-log.md);
-# requirements.txt carries the exact dependency pins. Nothing reachable from here
-# makes a provider call and no key is baked into the image. The paid run is an
-# operator sequence, not a container entrypoint: it requires a clean worktree and
-# a prereg-final-* tag at HEAD, which a copied build context cannot certify.
+#   docker run --rm ability-levels-audit                              # offline tests
+#   docker run --rm ability-levels-audit python analysis/analyze.py   # analysis
 FROM python:3.12.8-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

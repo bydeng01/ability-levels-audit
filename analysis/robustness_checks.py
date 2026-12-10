@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Post-hoc robustness checks added for the camera-ready version.
+"""Post-hoc robustness checks. All outputs are exploratory and need no new judge calls.
 
-Every output is exploratory. None of it is registered, and none of it needed a new
-judge call. The script reads results through analyze.load(), like diagnostics.py.
+Reads results through analyze.load(), like diagnostics.py.
 
   1. Holm adjustment over the 21 registered p-values in analysis/out/summary.json.
-  2. The share of the productive-struggle gap carried by stimuli whose low pole is
-     floored in every arm, where PAG_s = -a_H,s holds exactly.
-  3. The floor-censoring construction under an ordered-probit model of the integer
-     ratings instead of hard clipping, with the rating noise fitted to the agreement
-     among the three repetitions.
+  2. Share of the productive-struggle gap carried by stimuli whose low pole is
+     floored in every arm, where PAG_s = -a_H,s exactly.
+  3. The zero-differential-preference construction under an ordered-probit model of
+     the integer ratings instead of clipping, with the rating noise fitted to the
+     agreement among the three repetitions.
   4. Pole pinning under the companion study's second judge (GPT-5.6 Sol), on the
-     real-turn poles it scored with the same rubric and the same dialogue.
+     original-turn poles it scored with the same rubric.
 
 Usage:
     python3 analysis/analyze.py              # writes analysis/out/summary.json
@@ -33,7 +32,7 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
 
-import analyze as A  # noqa: E402  the frozen estimator, imported READ-ONLY
+import analyze as A  # noqa: E402  frozen estimator
 import diagnostics as D  # noqa: E402
 
 FIELD = "productive_struggle"
@@ -120,10 +119,10 @@ def multiplicity(summary, units, stimuli) -> dict:
 
 # ------------------------------------------------------- 2. floored-stimulus share
 def floored_share(units, stimuli, field=FIELD) -> dict:
-    """Split the weak-stratum gap into the part carried by stimuli whose low pole reads
-    1.000 in all three arms and the rest. On the floored part PAG_s = -a_H,s exactly, so
-    the split needs no measurement model. Also checks whether the clip construction
-    clips anything on the non-floored stimuli."""
+    """Split the weak-stratum gap into stimuli whose low pole is 1.000 in all three arms
+    (where PAG_s = -a_H,s) and the rest. Also checks whether the clip construction
+    clips any non-floored stimulus.
+    """
     U = D._unit_index(units)
     key = _key(field)
     sids = _weak(stimuli)

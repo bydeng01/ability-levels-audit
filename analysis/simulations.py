@@ -6,10 +6,9 @@ Uses the promoted scores and fixed seeds to estimate:
 2. Sensitivity of the near-zero BCa lower limit to the bootstrap seed.
 3. Signed-rank rejection rates under sign-flip and mean-centred distributions.
 
-Sign flips satisfy the test's symmetry null. The mean-centred empirical
-distribution used by the figure power curve remains asymmetric; its rejection
-rate at zero shift is not a null-size estimate. These simulations are exploratory
-and are outside the frozen inputs.
+Sign flips satisfy the test's symmetry null. The mean-centred distribution used by
+the fig3 power curve does not, so its rejection rate at zero shift is not the test
+size.
 
 Run from the repository root: python3 analysis/simulations.py
 """
@@ -26,15 +25,14 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
-import analyze as A  # noqa: E402  the frozen estimator, imported READ-ONLY
+import analyze as A  # noqa: E402  frozen estimator
 
 SEED = 20260818
 ALPHA = 0.05
 
 
 def _bca(vals: np.ndarray, seed: int) -> list:
-    """A.bca_ci with the bootstrap seed exposed. Asserted against the frozen version at
-    A.BOOT_SEED below, so a drift in either implementation fails loudly."""
+    """A.bca_ci with the bootstrap seed exposed; checked against A.bca_ci at A.BOOT_SEED below."""
     vals = np.asarray(vals, dtype=float)
     if len(vals) < 2 or np.allclose(vals, vals[0]):
         return [float(vals.mean()), float(vals.mean())]
@@ -45,9 +43,9 @@ def _bca(vals: np.ndarray, seed: int) -> list:
 
 
 def _p_exact_signrank(v: np.ndarray) -> float:
-    """The registered test's p-value only, without the BCa interval A.wilcoxon_report
-    also computes: 10,000 resamples per replicate would make the size study
-    unaffordable. Asserted against A.wilcoxon_report on the observed vectors below."""
+    """p-value of the registered test without the BCa interval that A.wilcoxon_report
+    also computes (too slow for the size study). Checked against A.wilcoxon_report below.
+    """
     nz = np.asarray(v, dtype=float)
     nz = nz[np.abs(nz) > A.ZERO_TOL]
     if len(nz) == 0:
@@ -78,7 +76,7 @@ def _cluster_means(stimuli, sids, value_of) -> np.ndarray:
 
 
 def endpoints(units, stimuli) -> dict:
-    """The three weak-stratum cluster vectors the appendix simulations are about."""
+    """The three weak-stratum cluster vectors used by the simulations."""
     U = {(u["stimulus_id"], u["arm"], u["pole"]): u for u in units}
     weak = [s for s, st in stimuli.items() if st["competence_label"] == "weak"]
 
@@ -101,9 +99,9 @@ def endpoints(units, stimuli) -> dict:
 
 
 def coverage(vals: np.ndarray, reps: int, seed: int) -> dict:
-    """Nonparametric coverage of the registered BCa interval at the realised n. The
-    population is the empirical distribution of the observed cluster means, so the true
-    parameter is their mean; draw samples of the same size from it and count coverage."""
+    """Coverage of the registered BCa interval at the observed n, resampling from the
+    empirical distribution of the observed cluster means (true parameter = their mean).
+    """
     rng = np.random.default_rng(seed)
     truth, n, hits = float(vals.mean()), len(vals), 0
     for _ in range(reps):
@@ -116,8 +114,7 @@ def coverage(vals: np.ndarray, reps: int, seed: int) -> dict:
 
 
 def seed_sweep(vals: np.ndarray, n_seeds: int) -> dict:
-    """How much of the near-zero BCa lower limit is the resample draw rather than the
-    data. Seeds are 0..n_seeds-1 so the sweep is reproducible without a stored list."""
+    """BCa lower limit across bootstrap seeds 0..n_seeds-1."""
     limits = [_bca(vals, seed)[0] for seed in range(n_seeds)]
     return {"n_seeds": n_seeds, "seeds": "range(0, %d)" % n_seeds,
             "frozen_estimator_seed": A.BOOT_SEED,
@@ -128,9 +125,9 @@ def seed_sweep(vals: np.ndarray, n_seeds: int) -> dict:
 
 
 def signrank_size(vals: np.ndarray, reps: int, seed: int) -> dict:
-    """Size of the registered exact test under three DGPs. Only the sign-flip DGPs
-    satisfy the test's null (symmetry about zero); the mean-centred bootstrap is the one
-    fig3.py uses, reported here so the two can be compared directly."""
+    """Rejection rate of the registered exact test under three DGPs. Only the sign-flip
+    DGPs satisfy the symmetry null; the mean-centred bootstrap is the one fig3.py uses.
+    """
     rng = np.random.default_rng(seed)
     n = len(vals)
     hl = _hodges_lehmann(vals)
@@ -165,7 +162,7 @@ def main():
     meta, units, stimuli = A.load(args.allow_mock)
     ep = endpoints(units, stimuli)
 
-    # Guards: the two local reimplementations must agree with the frozen estimator.
+    # Check the two local reimplementations against the frozen estimator.
     for name, v in ep.items():
         assert _bca(v, A.BOOT_SEED) == A.bca_ci(v), f"_bca drifted from A.bca_ci on {name}"
         assert abs(_p_exact_signrank(v) - A.wilcoxon_report(v)["wilcoxon_p"]) < 1e-12, \

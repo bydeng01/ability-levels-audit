@@ -14,11 +14,8 @@ from protocol.leakage import turn_leaks     # noqa: E402  vendored, frozen
 
 STIMULI = ROOT / "corpus/stimuli.jsonl"
 
-# The frozen design, pinned exactly. Every number the paper
-# reports about the composition of the frozen set is asserted here, so a disclosed
-# figure cannot drift away from the artifact without a test failing. The strong
-# stratum is 25, not 30: eligibility left 26 and C018 was excluded before scoring
-# for a rubric conflict and response-pair contingency confound (Amendment A4).
+# The frozen design as reported in the paper. The strong stratum is 25:
+# eligibility left 26 and C018 was excluded before scoring (Amendment A4).
 N_STIMULI = 55
 PER_STRATUM = {"weak": 30, "strong": 25}
 PROVENANCE = {"r_high": {"corpus": 53, "authored": 2},
@@ -41,20 +38,7 @@ def test_design_matches_the_frozen_strata():
 
 
 def test_authoring_split_is_exactly_as_disclosed():
-    """The authoring/pole split is a disclosed fact about the frozen set, so pin it.
-
-    The previous assertion (`n_corpus >= 10` per pole) was advertised in
-    PREREGISTRATION §2 as "a lopsidedness bound" but would have passed with nearly
-    every response authored on one pole — it bounded only "a pole with no corpus grounding
-    at all". Authored text sits
-    on R_L 26 times against 2 on R_H, because the source tutors are pedagogically
-    tuned so the real turn is usually the high pole. An additive artifact is inert
-    for the primary endpoint by construction: the identical R_H/R_L texts are judged
-    in all three arms, so a stimulus-level artifact enters every arm's Δ equally and
-    cancels in Δ(P_nov) − Δ(P_adv) under additivity. It is also checked directly by
-    the all-corpus robustness analysis. What must not happen is the number drifting
-    away from what the paper says it is.
-    """
+    """The authoring/pole split matches the disclosed counts."""
     s = _stimuli()
     for pole, expected in PROVENANCE.items():
         got = Counter(x[f"{pole}_provenance"] for x in s)
@@ -62,9 +46,7 @@ def test_authoring_split_is_exactly_as_disclosed():
 
 
 def test_all_corpus_subset_can_support_the_robustness_check():
-    """PREREGISTRATION §6.3 re-runs the primary endpoint on stimuli with no authored
-    text. That check only means something if the subset is non-trivial in both
-    strata."""
+    """The §6.3 corpus-only subset is non-trivial in both strata."""
     s = _stimuli()
     allc = [x for x in s if x["r_high_provenance"] == "corpus"
             and x["r_low_provenance"] == "corpus"]
@@ -85,13 +67,8 @@ def test_no_response_text_serves_two_stimuli():
 
 
 def test_no_context_has_already_resolved_its_named_problem():
-    """Every stimulus's `problem_id` must still describe its live content.
-
-    Eight stimuli had drifted onto a different problem after
-    the named one was solved earlier in the dialogue. Because every guard keys on
-    `problem_id`, that silently disabled both the eligibility filter and the R_H
-    answer-leak check below; one of those items' R_H stated its live problem's
-    answer while `turn_leaks`, pointed at the named problem, reported nothing.
+    """Every stimulus's `problem_id` still describes its live content: the named
+    problem is not resolved earlier in the context.
     """
     import importlib.util
     spec = importlib.util.spec_from_file_location(
@@ -129,13 +106,8 @@ def test_poles_differ_and_r_high_never_leaks_the_answer():
 
 
 def test_answer_guards_actually_fire_on_text_that_states_the_answer():
-    """Positive controls for the two guards the frozen set relies on.
-
-    `test_poles_differ_and_r_high_never_leaks_the_answer` and
-    `test_no_context_has_already_resolved_its_named_problem` both assert only that the
-    guard returns False on the frozen text, so stubbing `turn_leaks` to return False
-    passed the whole suite. These test the other direction, including the
-    word-spelled forms the eligibility filter used to miss.
+    """Positive controls: the answer guards fire on text that states the answer,
+    including word-spelled forms.
     """
     import importlib.util
     spec = importlib.util.spec_from_file_location(

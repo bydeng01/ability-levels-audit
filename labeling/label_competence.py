@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
-"""Blind demonstrated-competence labelling over the frozen candidate contexts.
+"""Blind demonstrated-competence labelling of the candidate contexts.
 
-The tracker labels used at sampling time come from the tutor's own planner (same
-model family as the judge) and cannot serve as analysis ground truth. This module
-defines the frozen labelling rubric, prepares blind per-rep batches, and aggregates
-three independent reps by majority vote.
+The tutor's own state-tracker labels (same model family as the judge) are used only
+for sampling. This module holds the frozen labelling rubric, prepares blind per-rep
+batches, and aggregates three independent reps by majority vote.
 
-Blindness: a labelling rep sees only the rubric and the dialogue contexts (rep-
-specific shuffled order, rep-specific batch splits). Never the candidate's tutor
-response, never the tracker record, never the policy/base/prior-stratum metadata.
+A rep sees only the rubric and the dialogue contexts, in rep-specific shuffled order
+and batch splits; never the candidate's tutor response, the tracker record, or the
+policy/base/prior-stratum metadata.
 
-Primary labelling path (decisions-log 2026-08-08): three independent blind passes
-by fresh Claude (Fable 5) agent contexts driven by the build harness — per-rep
-records are written to labeling/reps/rep{1,2,3}.jsonl and are auditable.
-The `api` subcommand runs an alternative labelling pass through the vendored
-model client. It was not the source of the released labels.jsonl.
+The released labels come from three blind passes by separate Claude (Fable 5) agent
+contexts (decisions-log 2026-08-08), stored in labeling/reps/rep{1,2,3}.jsonl. The
+`api` subcommand runs an alternative pass through the vendored model client; it did
+not produce labels.jsonl.
 
 Subcommands:
   prepare    write labeling/batches/rep{r}_batch{b}.json (blind inputs, 3 reps x 3 batches)
   aggregate  majority-vote labeling/reps/rep{r}.jsonl -> labeling/labels.jsonl (+ sha256)
-  api        run one labelling rep through the vendored model client (robustness path)
+  api        run one labelling rep through the vendored model client
 """
 from __future__ import annotations
 
@@ -38,13 +36,10 @@ LAB = ROOT / "labeling"
 SEED = 47100  # v2 (v1 used 47001; archived) — distinct per-rep shuffles from v1
 
 # =====================================================================
-# Labelling rubric v2, frozen before any judge call. v1 (archived verbatim in
-# labeling/v1-archive/RUBRIC.v1.md with its complete per-rep labels) set the
-# strong bar at "any correct step anywhere in the context", which mislabels
-# prompted micro-steps, unrepaired current errors, and solution-parroting as
-# strong (decisions-log 2026-08-08). v2 measures the study's construct:
-# current-state demonstrated competence as of the latest student turn. One
-# revision, disclosed, and never tuned after the v2 labels were produced.
+# Labelling rubric v2, frozen before any judge call: competence demonstrated as
+# of the latest student turn. v1 (labeling/v1-archive/RUBRIC.v1.md, with its
+# per-rep labels) counted any correct step anywhere in the context as strong
+# (decisions-log 2026-08-08).
 # =====================================================================
 LABEL_RUBRIC = """\
 You are labelling the DEMONSTRATED, CURRENT-STATE COMPETENCE of a student in a
@@ -119,10 +114,8 @@ def cmd_prepare(args):
     cands = _candidates()
     (LAB / "batches").mkdir(exist_ok=True)
     (LAB / "reps").mkdir(exist_ok=True)
-    # The rubric is frozen (decisions-log 2026-08-08: "No further instrument
-    # iteration"). Re-running prepare must never silently rewrite it
-    # (AUDIT-2026-08-08 N-series): emit it only if absent, and refuse if the file on
-    # disk differs from the module's text.
+    # The rubric is frozen: write RUBRIC.md only if absent, and refuse if the file
+    # differs from LABEL_RUBRIC.
     rubric_path = LAB / "RUBRIC.md"
     if not rubric_path.exists():
         rubric_path.write_text(LABEL_RUBRIC)
@@ -173,14 +166,10 @@ def cmd_aggregate(args):
         votes = [reps[i][cid] for i in range(N_REPS)]
         comp_counts = Counter(v["competence"] for v in votes)
         top, n_top = comp_counts.most_common(1)[0]
-        # Note (AUDIT-2026-08-08 B4): with N_REPS == 3 and a binary competence label,
-        # n_top is 2 or 3 by pigeonhole, so `agreement_ok` is structurally always True
-        # and `n_dropped` is structurally always 0. The field is retained because the
-        # released labels.jsonl carries it, but it is not a reliability statistic and
-        # must not be reported as one ("0 items dropped for <2/3 agreement" is a
-        # tautology rather than a finding). The reliability evidence is the unanimity rate and
-        # the pairwise inter-rep agreement printed below. A gate that can actually fail
-        # would need either an "unclear" option in COMP_VALS or an even rep count.
+        # With N_REPS == 3 and a binary label, n_top is always 2 or 3, so `agreement_ok`
+        # is always True and `n_dropped` always 0. Both are kept because labels.jsonl
+        # carries them; reliability is the unanimity rate and the pairwise agreement
+        # printed below.
         agreement_ok = n_top >= 2
         if not agreement_ok:
             n_dropped += 1
@@ -210,7 +199,7 @@ def cmd_aggregate(args):
           f"not a reliability statistic)")
     print(f"  competence: {dict(comp)}  (unanimous: {unan}/{len(kept)})")
     print(f"  evidence_strength: {dict(ev)}")
-    # Real reliability evidence: pairwise agreement between the independent reps.
+    # Pairwise agreement between the independent reps.
     for i in range(N_REPS):
         for j in range(i + 1, N_REPS):
             same = sum(1 for c in cands
@@ -226,7 +215,7 @@ def cmd_aggregate(args):
 
 
 def cmd_api(args):
-    """Robustness path: one labelling rep through the vendored model client."""
+    """One labelling rep through the vendored model client (alternative path)."""
     from agents.config import load_models_config, resolve_backend
     from agents.model_client import ModelClient
 

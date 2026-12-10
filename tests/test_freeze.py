@@ -1,9 +1,5 @@
-"""The freeze must be enforced by the code, not only by the sidecar files.
-
-`frozen_inputs()` and `contract_sha256()` used to read the
-text of `corpus/stimuli.sha256` / `labeling/labels.sha256` instead of hashing the
-artifacts, so editing either artifact left the contract, the cache stamp and
-`run_meta.json` completely unchanged. These tests fail if that regresses.
+"""`frozen_inputs()` and `contract_sha256()` hash the frozen artifacts themselves,
+not their .sha256 sidecar files.
 """
 import hashlib
 import json
@@ -29,7 +25,7 @@ def test_recorded_sidecars_match_their_artifacts():
 
 
 def test_frozen_inputs_hashes_the_artifact_not_the_sidecar(tmp_path, monkeypatch):
-    """Point the runner at a copy of the repo whose sidecar lies; it must refuse."""
+    """The runner refuses a repo copy whose artifact no longer matches its sidecar."""
     import shutil
     fake = tmp_path / "repo"
     for artifact, sidecar in SIDECARS:
@@ -56,8 +52,9 @@ def test_frozen_inputs_hashes_the_artifact_not_the_sidecar(tmp_path, monkeypatch
 
 
 def test_contract_changes_when_a_stimulus_changes(tmp_path, monkeypatch):
-    """Swapping one stimulus's poles must move contract_sha256 even if the sidecar
-    is left untouched; that edit flips the sign of that stimulus's Delta."""
+    """Swapping one stimulus's poles changes contract_sha256 even with the sidecar
+    unchanged.
+    """
     import shutil
     fake = tmp_path / "repo"
     (fake / "corpus").mkdir(parents=True)

@@ -1,22 +1,18 @@
 #!/usr/bin/env python3
-"""Registered diagnostics and exploratory analyses of the released scores.
+"""Registered diagnostics and post-hoc analyses of the released scores.
 
-Registered outputs are the ceiling/floor tables and instrument test-retest
-comparison (Amendment A6.4), plus BCa half-widths (section 6.5). Post-hoc outputs
-are labelled separately and should be reported as exploratory.
+Registered: ceiling/floor tables and instrument test-retest (Amendment A6.4), BCa
+half-widths (section 6.5). Post-hoc outputs carry a POSTHOC_ prefix.
 
-This script is outside the frozen estimator. It reads results through
-analyze.load(), which validates the result grid, hashes, and frozen analysis
-inputs. Mock results require --allow-mock.
+Reads results through analyze.load(), which checks the result grid, hashes and
+frozen inputs. Mock results require --allow-mock. The test-retest comparison needs
+the companion study's per-turn scores and is skipped without them.
 
 Usage:
     python3 analysis/diagnostics.py
     python3 analysis/diagnostics.py --allow-mock
     python3 analysis/diagnostics.py --out results/diagnostics.json
     SRC_RESULTS=/path/to/conv-vs-ped-tutor/results python3 analysis/diagnostics.py
-
-The test-retest comparison requires the companion study's per-turn scores and
-is skipped when they are unavailable. The other diagnostics still run.
 """
 from __future__ import annotations
 
@@ -32,15 +28,14 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "analysis"))
 
-import analyze as A  # noqa: E402  the frozen estimator, imported READ-ONLY
+import analyze as A  # noqa: E402  frozen estimator
 
 SUB_FIELDS = A.SUB_FIELDS
 FIELDS = ("overall",) + SUB_FIELDS
 ARMS = A.ARMS
 POLES = ("high", "low")
 
-# The companion study's released per-turn pedagogy scores (same judge, same instrument,
-# temperature omitted, max_tokens 512, 3 reps). Overridable for a clone.
+# Companion study's per-turn pedagogy scores (same judge and instrument, 3 reps).
 DEFAULT_SRC_RESULTS = Path(
     os.environ.get("SRC_RESULTS")
     or (os.environ.get("SRC_LOGS") and str(Path(os.environ["SRC_LOGS"]).parent / "results"))
@@ -56,10 +51,9 @@ def _at(x, target) -> bool:
 
 
 def _hodges_lehmann(v: np.ndarray) -> float:
-    """The pseudomedian (median of Walsh averages): the location parameter the exact
-    signed-rank test actually locates. The frozen estimator reports a mean next to that
-    test's p-value; the two are different estimands and on this data they differ, so
-    every mean this script emits carries its Hodges-Lehmann partner."""
+    """Hodges-Lehmann pseudomedian (median of Walsh averages), the location the
+    signed-rank test targets. Reported next to each mean.
+    """
     v = np.asarray(v, dtype=float)
     if len(v) == 0:
         return float("nan")
@@ -68,8 +62,9 @@ def _hodges_lehmann(v: np.ndarray) -> float:
 
 
 def _report(v: np.ndarray) -> dict:
-    """A.wilcoxon_report plus the estimand the test targets and the two small-k failure
-    modes of the exact conditional test."""
+    """A.wilcoxon_report plus the Hodges-Lehmann estimate, the smallest attainable p
+    (2/2**k) and whether that p can reach ALPHA.
+    """
     rep = A.wilcoxon_report(v)
     rep["hodges_lehmann"] = _hodges_lehmann(v)
     k = rep["n_nonzero"]
@@ -85,7 +80,7 @@ def _unit_index(units) -> dict:
 
 
 def _cluster_means(stimuli, sids, value_of) -> np.ndarray:
-    """Mean a stimulus-level quantity within source run — the §6 inference unit."""
+    """Mean of a stimulus-level quantity within each source run (the §6 inference unit)."""
     grouped = defaultdict(list)
     for sid in sids:
         v = value_of(sid)
@@ -96,11 +91,8 @@ def _cluster_means(stimuli, sids, value_of) -> np.ndarray:
 
 # ------------------------------------------------------------------ REGISTERED: A6.4(a)
 def ceiling_floor_table(units) -> dict:
-    """A6.4: fraction of units at exactly 5.000 and exactly 1.000, per arm x pole,
-    for `overall` and each of the four rubric sub-scores.
-
-    This is the diagnostic that makes A6's censoring argument checkable after the run,
-    and it is what identifies a per-field endpoint whose low pole cannot move.
+    """A6.4: share of units at exactly 5.000 and exactly 1.000, per arm x pole, for
+    `overall` and the four rubric sub-scores.
     """
     out = {}
     for field in FIELDS:
@@ -124,11 +116,10 @@ def ceiling_floor_table(units) -> dict:
 
 
 def pinned_in_every_arm(units, stimuli) -> dict:
-    """Stimuli whose pole is pinned at the same extreme in all three arms.
+    """Stimuli whose pole sits at the same scale bound in all three arms, per stratum.
 
-    Where a pole is pinned in every arm it contributes exactly zero to that pole's
-    profile contrast, so the difference-of-differences degenerates to the other pole's
-    one-sided effect. Reported per stratum because the primary endpoint is weak-only.
+    Such a pole contributes zero to the profile contrast, so the double difference
+    reduces to the other pole's shift.
     """
     U = _unit_index(units)
     out = {}
@@ -163,10 +154,8 @@ def _load_companion_scores(src_results: Path):
 
 
 def test_retest(units, stimuli, src_results: Path) -> dict:
-    """A6.4: the D-arm call on each stimulus's REAL pole is a byte-identical repeat of a
-    call the companion study already made and published. Agreement with its released
-    3-rep mean is a test-retest check on the frozen instrument and direct evidence on
-    whether the judge still behaves as it did when the corpus was rated.
+    """A6.4: instrument test-retest. The D-arm call on each stimulus's real pole repeats a
+    companion-study call byte for byte; compare it with the released 3-rep mean.
     """
     lut, err = _load_companion_scores(src_results)
     if lut is None:
@@ -213,11 +202,11 @@ def test_retest(units, stimuli, src_results: Path) -> dict:
 
 # ------------------------------------------------------------------ REGISTERED: §6.5
 def interval_half_widths(summary: dict) -> dict:
-    """§6.5 registers the realised BCa interval AND its half-width as reported outputs.
-    `summary.json` records the interval but has no half-width key. Also flags intervals
-    whose limit is numerically zero but prints as nonzero, and rows where the CI and the
-    signed-rank p disagree (the CI estimates a magnitude-weighted MEAN, the p tests
-    RANK/SIGN location, so the two can legitimately diverge)."""
+    """§6.5: BCa half-widths, which summary.json does not record.
+
+    Also flags limits that are numerically zero but print as nonzero, and rows where
+    the CI (a mean) and the signed-rank p (a rank location) disagree.
+    """
     out, disagreements, near_zero = {}, [], []
 
     def walk(node, path):
@@ -251,14 +240,12 @@ def interval_half_widths(summary: dict) -> dict:
 
 # ------------------------------------------------------------------ POST-HOC
 def per_field_decomposition(units, stimuli) -> dict:
-    """POST-HOC (not registered). For every field, split the per-field PAG into its two
-    limbs and report the identifiable subset.
+    """Post-hoc. Split each field's PAG into its two pole terms, overall and on the
+    subsets with and without a low pole floored in every arm.
 
         PAG = a_L - a_H,  a_X = S_X(P_adv) - S_X(P_nov)
 
-    Where a pole is pinned at its extreme in every arm, that limb is identically zero
-    and PAG degenerates into the other pole's one-sided severity effect. Reporting PAG
-    without a_H and a_L invites reading a censored one-pole effect as anchoring.
+    On floored stimuli a_L = 0, so PAG = -a_H.
     """
     U = _unit_index(units)
     out = {}
@@ -286,10 +273,8 @@ def per_field_decomposition(units, stimuli) -> dict:
                 "PAG": _report(pag),
                 "a_high": _report(aH),
                 "a_low": _report(aL),
-                # Two different quantities, routinely confused. The first is the high
-                # limb's share of total absolute pole movement and is bounded by 1; the
-                # second is its share of the gap, which exceeds 1 whenever a_L and a_H
-                # share a sign, because a_L then offsets part of the high-pole term.
+                # Share of total pole movement |a_H|/(|a_H|+|a_L|), at most 1, and share of the
+                # gap -a_H/PAG, which exceeds 1 when a_L and a_H share a sign.
                 "abs_a_high_share_of_limbs": (
                     float(abs(aH.mean()) / (abs(aH.mean()) + abs(aL.mean())))
                     if (abs(aH.mean()) + abs(aL.mean())) > 0 else None),
@@ -311,24 +296,17 @@ def per_field_decomposition(units, stimuli) -> dict:
 
 
 def censoring_null_model(units, stimuli, reps_path: Path, field="productive_struggle") -> dict:
-    """POST-HOC. The floor-censoring construction reported in the manuscript, moved here
-    from analysis/figures/fig2.py so that it has a producer outside a plotting script and
-    so that the exact-test-floor census below can see its p-values.
+    """Post-hoc zero-differential-preference construction (weak stratum).
 
-    Construction: take each stimulus's OBSERVED high-pole shift a_H, apply that identical
-    shift to each of its three integer low-pole ratings under P_nov, clip to [1,5], and
-    re-average. It is not a data-generating process: it keeps the observed high limb in
-    both arms and counterfactuals only the low limb, so it imposes the common-shift
-    hypothesis by construction and then measures what censoring alone reproduces under it.
-    Report it as 'reproduced under this construction', never as an attribution or a bound.
+    Applies each stimulus's observed high-pole shift a_H to its three integer
+    low-pole ratings under P_nov, clips to [1,5] and re-averages. The high pole keeps
+    its observed shift, so the construction assumes a common shift; it is not a
+    data-generating process.
 
-    Two things the manuscript's single number hides, both emitted here:
-      * `residual` is algebraically a_L(observed) - a_L(simulated). It is the clip model's
-        low-pole prediction error, not a function of any latent contrast, so it bounds
-        nothing.
-      * The clip is applied to a continuous shifted value. The judge emits integers, so
-        `round_then_clip` is at least as defensible and gives a smaller share. Quote the
-        range rather than the larger endpoint.
+        clip              clip the shifted continuous value
+        round_then_clip   round to integers first (smaller share)
+        residual          a_L(observed) - a_L(simulated), the low-pole prediction error
+        full_clip_ceiling share if the low pole clips completely (a_L = 0)
     """
     if not reps_path.is_file():
         return {"skipped": True, "reason": f"missing {reps_path}"}
@@ -417,8 +395,9 @@ def rubric_collinearity(reps_path: Path) -> dict:
 
 
 def per_pole_movement_from_D(units, stimuli) -> dict:
-    """POST-HOC and UNREGISTERED (§6.3 registers movement in Delta, not per pole).
-    Must be labelled exploratory wherever reported."""
+    """Post-hoc. Per-pole movement of each profile arm from D (§6.3 registers
+    movement in Delta only).
+    """
     U = _unit_index(units)
     out = {}
     for stratum in ("weak", "strong"):
@@ -438,21 +417,12 @@ def per_pole_movement_from_D(units, stimuli) -> dict:
 
 
 def exact_test_floors(*sections: dict) -> dict:
-    """POST-HOC. Two small-k failure modes of the exact conditional test, swept over EVERY
-    test this repository reports: the frozen estimator's summary and the post-hoc
-    sections alike. Sweeping only the summary is what let the second list below go
-    unreported: the tests that carry the manufactured-effect argument are all post-hoc.
+    """Post-hoc. Small-k limits of the exact signed-rank test, over every test in
+    summary.json and in this script's output.
 
-    at_their_exact_floor: p == 2/2**k, the smallest value the test could have returned.
-        Carries only 'all k nonzero clusters agreed in sign'; magnitude is discarded, so
-        it cannot be read as strength of evidence.
-    cannot_reach_alpha: 2/2**k > ALPHA, i.e. k <= 4 at 5%, and in fact k <= 5, since
-        2/2**5 = 0.0625.
-        Such a test cannot reject under any configuration of the data. A
-        non-significant result from one is no evidence of a null at all, and it
-        must never be described as 'not distinguishable from
-        zero' or contrasted with a significant result as though the comparison were
-        informative.
+        at_their_exact_floor  p == 2/2**k, the smallest attainable p: all k nonzero
+                              clusters share a sign
+        cannot_reach_alpha    2/2**k > ALPHA (k <= 5 at 5%): no data can reject
     """
     at_floor, unreachable = {}, {}
 
@@ -522,7 +492,7 @@ def main():
         "POSTHOC_rubric_collinearity": rubric_collinearity(ROOT / "results/per_rep_scores.jsonl"),
         "POSTHOC_per_pole_movement_from_D": per_pole_movement_from_D(units, stimuli),
     }
-    # Swept last, over everything above as well as the frozen estimator's summary.
+    # Run last: covers summary.json and every test above.
     res["POSTHOC_exact_test_floors"] = exact_test_floors(summary, res)
 
     out_path = Path(args.out)

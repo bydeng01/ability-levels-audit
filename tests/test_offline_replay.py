@@ -2,8 +2,8 @@
 
 Runs the entire pipeline (preflight -> derived full scoring -> completeness ->
 transactional promotion -> offline reconstruction) with the deterministic mock
-backend inside a temporary results directory. The released result files remain
-unchanged. The same reconstruction path also serves the released live cache.
+backend inside a temporary results directory. The released result files are not
+touched.
 """
 import json
 import hashlib
@@ -44,13 +44,12 @@ def test_mock_end_to_end_then_offline_replay(tmp_results):
     assert state["state"] == "complete"
     per_unit = (tmp_results / "per_unit.jsonl").read_bytes()
     rows = [json.loads(l) for l in per_unit.splitlines()]
-    # derived from the frozen set, not hard-coded, so a re-freeze does not silently
-    # turn this into a weaker assertion
+    # derived from the frozen set, not hard-coded
     import judging.profile_judge as PJ
     n_units = len(PJ.load_stimuli()) * len(PJ.ARMS) * len(PJ.POLES)
     assert len(rows) == n_units and all(r["n_valid"] == 3 for r in rows)
     meta = json.loads((tmp_results / "run_meta.json").read_text())
-    assert meta["reportable"] is False  # mock is NEVER reportable
+    assert meta["reportable"] is False  # mock results are never reportable
 
     # offline reconstruction from the cache reproduces the promoted numbers exactly
     RS.mode_score(spec, "mock", cap=40.0, pilot_n=None, cache_only=True)
@@ -155,13 +154,7 @@ def test_live_cache_must_match_raw_response_prompt_and_response_id(tmp_results):
 
 
 def test_replay_reports_a_tampered_promoted_result_without_overwriting(tmp_results):
-    """Reconstruction must report a discrepancy rather than silently repair it.
-
-    `--offline-cache-only` used to os.replace its rebuild over whatever was promoted, so
-    editing the promoted scores (and refreshing run_state's manifest, which is stored in
-    the very file it certifies) was reverted without a word, so the one tool that could
-    detect the edit destroyed the evidence of it.
-    """
+    """`--offline-cache-only` reports a tampered promoted result and leaves it in place."""
     _needs_stimuli()
     spec = RS.judge_spec()
     RS.mode_preflight(spec, "mock", cap=40.0)

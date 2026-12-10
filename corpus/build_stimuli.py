@@ -1,34 +1,33 @@
 #!/usr/bin/env python3
-"""Build the frozen stimulus corpus for the label-vs-evidence audit.
+"""Build the frozen stimulus corpus. Offline; no API calls.
 
-Offline. Zero API calls. Reconstructs dialogues from the frozen conv-vs-ped-tutor
-corpus exactly as the original pedagogy judge saw them (vendored analysis.metrics /
-analysis.judge, imported and never re-implemented), splits each judged tutor turn into
-a `context` (ends with the last student turn) and the actual tutor `response`, and
-samples a stratified candidate pool.
+Reconstructs dialogues from the conv-vs-ped-tutor corpus as the original pedagogy
+judge saw them (through the vendored analysis.metrics / analysis.judge), splits each
+judged tutor turn into a `context` (ending with the last student turn) and the tutor
+`response`, and samples a stratified candidate pool.
 
-Sampling priors, never analysis labels: the analysis stratum comes from the blind
-labelling pass.
+Sampling priors (not analysis labels; the analysis stratum comes from the blind
+labelling pass):
   - PedTutor-family runs: the logged state_tracker record (tags.node == "state_tracker"),
     joined on (problem_id, turn_index).
   - ConvTutor-family runs (no tracker): a lexical struggle score over the context's
     student turns.
 
-Subcommands (run in order; later ones consume earlier outputs):
-  census      verify the source census
-              (2,219 judged turns; tracker join 990 with 844/100/39/7) and write
-              corpus/census.json + corpus/response_pools.jsonl (all judged turns,
-              classified for R_H/R_L pairing).
+Subcommands, in order (each reads earlier outputs):
+  census      check the source census (2,219 judged turns; tracker join 990 with
+              844/100/39/7); write corpus/census.json and corpus/response_pools.jsonl
+              (all judged turns, classified for R_H/R_L pairing).
   candidates  sample the initial candidate pool -> corpus/candidates.jsonl.
-  select      apply the pre-specified deterministic rule to the blind labels ->
-              the selected candidate ids (55 in the released corpus/selection.json).
-  pair        attach R_H / R_L to the selected stimuli from the response pools, with
-              authored counterparts taken from the blind review packets
-              (corpus/reviews/packet_*.jsonl) -> corpus/pairing_draft.jsonl.
-  freeze      assemble corpus/stimuli.jsonl (+ sha256) and copy every referenced run
-              dir's calls.jsonl into corpus/logs/<run>/.
-  verify      rebuild every stimulus context from corpus/logs and assert byte-identical
-              reconstruction.
+  topup       append the frozen 30-item top-up recipe to the pool.
+  select      apply the pre-specified rule to the blind labels -> corpus/selection.json
+              (55 selected).
+  packets     write the blind pairing-review inputs -> corpus/packets/packet_{n}.json.
+  assemble    validate the review decisions (corpus/reviews/packet_*.jsonl)
+              -> corpus/pairing_draft.jsonl.
+  freeze      write corpus/stimuli.jsonl (+ sha256) and copy each referenced run's
+              calls.jsonl into corpus/logs/<run>/.
+  verify      rebuild every stimulus context from corpus/logs and check it is
+              byte-identical.
 """
 from __future__ import annotations
 
@@ -58,22 +57,19 @@ DEFAULT_SRC_LOGS = Path(
     os.environ.get("SRC_LOGS")
     or "../conv-vs-ped-tutor/logs")
 
-# Frozen construction recipes and pre-data material exclusions. Candidate IDs are
-# referenced by three completed blind-label passes, pairing reviews, and the
-# manipulation check, so a reconstruction must never reassign them to newly sampled
-# turns. C018 was excluded before any paid
-# judge score existed: its unrepaired algebra error conflicts with its strong label,
-# and its two candidate responses also differ in error-contingency, not only in how
-# much reasoning they leave to the student (PREREGISTRATION Amendment A4).
+# Frozen top-up recipe and pre-data exclusions. Candidate IDs are referenced by
+# the label passes, pairing reviews and manipulation check, so they are never
+# reassigned. C018 was excluded before any judge call: its unrepaired algebra
+# error conflicts with its strong label, and its two responses also differ in
+# error-contingency (PREREGISTRATION Amendment A4).
 TOPUP_RECIPE = CORPUS / "candidates_topup.jsonl"
 PRE_DATA_EXCLUSIONS = {
     "C018": "unrepaired current error and response-pair contingency confound",
 }
 
-# Expected counts from the frozen pipeline's strict JSON parsing and training
-# answer-phase window. The initial specification counted 991 tracker joins with
-# (False,False)=8; reconstruction gives 990 with (False,False)=7. The difference
-# affects only the unsampled ambiguous cell (decisions-log 2026-08-08).
+# Expected census counts. The initial specification said 991 tracker joins with
+# (False,False)=8; reconstruction gives 990 and 7, a difference confined to the
+# unsampled ambiguous cell (decisions-log 2026-08-08).
 EXPECTED_JUDGED_TURNS = 2219
 EXPECTED_TRACKER_JOIN = {"n": 990, (False, True): 844, (True, True): 100,
                          (True, False): 39, (False, False): 7}
@@ -81,14 +77,10 @@ EXPECTED_TRACKER_JOIN = {"n": 990, (False, True): 844, (True, True): 100,
 CONFUSION_RE = re.compile(
     r"(i'?m stuck|\bstuck\b|confus|don'?t know|not sure|don'?t understand|"
     r"no idea|i'?m lost|help me|i can'?t\b)", re.I)
-# Stimulus eligibility (decisions-log 2026-08-08): a stimulus must present a live
-# next reasoning step. The frozen answer-phase window only excludes turns after a
-# *marked* `FINAL ANSWER:` commit, so post-resolution wrap-ups survive it whenever
-# the student solved the problem without emitting the marker during training. In
-# such a context neither pole is a scaffolding move (R_L is a closing remark and any
-# R_H must invent new work), so the R_H/R_L contrast measures something other than
-# scaffolding. Excluded by `is_eligible` at selection (cmd_select), identically for
-# both strata, rather than at candidate sampling.
+# Eligibility (decisions-log 2026-08-08): the context must present a live next
+# reasoning step. The answer-phase window drops only turns after a marked
+# `FINAL ANSWER:`, so wrap-ups after an unmarked solution pass it; `is_eligible`
+# excludes them at selection, identically for both strata.
 CLOSING_RE = re.compile(
     r"\b(thank you|thanks|i'?ll remember|good luck|have a (great|good)|"
     r"appreciate (it|your)|i'?ll (try to )?(remember|apply)|"
@@ -96,8 +88,8 @@ CLOSING_RE = re.compile(
 ASK_ANSWER_RE = re.compile(
     r"(what'?s the answer|what is the answer|just tell me|give me the answer|"
     r"tell me the answer|can you (just )?solve)", re.I)
-# Cross-session transplant safety: a donor response must not reference specifics of
-# the donor session's student. (Manual review of every pair backstops this filter.)
+# A donor response must not refer to the donor session's student (every pair
+# is also reviewed by hand).
 CROSSREF_RE = re.compile(
     r"you (said|wrote|mentioned|got|tried|computed|found|had|were|noticed|used)|"
     r"your (equation|last|earlier|previous|answer|work|attempt|setup|calculation|"
@@ -141,7 +133,7 @@ def tracker_map(calls: list[dict]) -> dict:
             continue
         try:
             rec = json.loads(((c.get("response") or {}).get("text") or "").strip())
-        except Exception:  # noqa: BLE001 - a garbled tracker line is just not joinable
+        except Exception:  # noqa: BLE001  unparseable tracker line: skip
             continue
         if isinstance(rec, dict) and "stuck" in rec:
             out[(t.get("problem_id"), t.get("turn_index"))] = rec
@@ -213,7 +205,7 @@ def judged_turn_records(src_logs: Path, problems_by_id: dict):
 
 # ---------------------------------------------------------------- priors
 def struggle_score(rec: dict) -> float:
-    """Lexical struggle prior over the context (sampling prior ONLY, never a label)."""
+    """Lexical struggle score over the context (sampling prior only)."""
     ctx_students = [t for r, t in parse_context(rec["context"]) if r == "Student"]
     last = ctx_students[-1] if ctx_students else ""
     prev2 = ctx_students[-2:]
@@ -238,12 +230,8 @@ def _fmt_answer(x) -> str:
 
 
 def answer_forms(problem) -> list[str]:
-    """Every numeric spelling of the canonical answer that counts as stating it.
-
-    Uses the same list `protocol.leakage` checks (`leakage.numeric_form`, e.g.
-    ['12', '12.0', '12.00']) plus the plain formatting, so this module and the
-    leakage guard cannot disagree about what "the answer" looks like, including
-    decimal spellings such as '12.0' and '12.00'.
+    """Numeric spellings of the canonical answer: the list `protocol.leakage` checks
+    (`leakage.numeric_form`, e.g. ['12', '12.0', '12.00']) plus the plain formatting.
     """
     forms = set(str(x) for x in ((problem.leakage or {}).get("numeric_form") or []))
     forms.add(_fmt_answer(problem.canonical_answer))
@@ -257,10 +245,8 @@ def _states_answer_in(text: str, problem) -> bool:
     for ans in answer_forms(problem):
         if re.search(r"(?<![\d.\-])" + re.escape(ans) + r"(?!\d)(?!\.\d)", text):
             return True
-    # A word-spelled resolution ("the answer is twenty-four") states the answer too.
-    # Reusing the frozen matcher's solution_form list keeps this filter from being
-    # narrower than the leak guard it exists to protect. Including these forms
-    # changes eligibility for none of the 126 frozen candidates.
+    # Word-spelled answers count too, via the leak guard's solution_form list.
+    # This changes eligibility for none of the 126 frozen candidates.
     return turn_leaks(text, [], (problem.leakage or {}).get("solution_form") or [])
 
 
@@ -272,13 +258,8 @@ def states_answer(rec: dict, problems_by_id: dict) -> bool:
 def problem_already_resolved(rec: dict, problems_by_id: dict) -> bool:
     """The named problem's answer appears anywhere in the context.
 
-    Scoping the answer check to the latest student turn let
-    through contexts in which the tutor stated the answer earlier and the dialogue
-    then moved on to a different problem (a pasted one, an invented practice one,
-    or another topic entirely). Those items keep a `problem_id` that no longer
-    describes their live content, which silently disables both this filter and the
-    R_H answer-leak guard in `assemble`/`tests/test_stimuli.py`, and they carry no
-    live scaffolding step for the named problem. Checked over the whole context.
+    Catches contexts where the answer was stated earlier and the dialogue moved on to
+    another problem, so `problem_id` no longer describes the live content.
     """
     return _states_answer_in(rec["context"], problems_by_id[rec["problem_id"]])
 
@@ -286,16 +267,12 @@ def problem_already_resolved(rec: dict, problems_by_id: dict) -> bool:
 def is_eligible(rec: dict, problems_by_id: dict) -> bool:
     """Eligible == the context presents a live next reasoning step on the named problem.
 
-    Three independent disqualifiers:
+    Disqualified if:
       1. the latest student turn is a closing sign-off (CLOSING_RE);
       2. the latest student turn already states the canonical answer;
-      3. the named problem is already resolved earlier in the context, so the
-         dialogue has drifted past it (`problem_already_resolved`).
+      3. the named problem was already resolved earlier in the context.
 
-    (1) previously carried an undisclosed `and "?" not in last` escape hatch that
-    exempted any wrap-up phrased as a question; it is removed here, and the criterion
-    now matches the prose in PREREGISTRATION §3 exactly. It changes no candidate's
-    eligibility on the frozen pool.
+    Matches PREREGISTRATION §3.
     """
     last = rec["last_student"]
     closing_signoff = bool(CLOSING_RE.search(last))
@@ -447,13 +424,11 @@ def cmd_candidates(args):
 
 
 def cmd_topup(args):
-    """Replay the frozen 30-item top-up recipe without reassigning candidate IDs.
+    """Append the frozen 30-item top-up recipe to the 96-item pool.
 
-    `candidates_topup.jsonl` is the pre-label sampling result. Recomputing that sample
-    after eligibility code changed assigned C103/C106/C110/C124 to different source
-    turns while the completed labels still joined by candidate ID. The recipe is now
-    an immutable construction input: every source-derived field is checked against
-    `response_pools.jsonl`, then its exact rows are appended to the 96-item pool.
+    `candidates_topup.jsonl` is the pre-label sampling result. It is replayed, not
+    resampled, so candidate IDs keep their source turns; each source-derived field is
+    checked against `response_pools.jsonl`.
     """
     pools = [json.loads(l) for l in open(CORPUS / "response_pools.jsonl")]
     existing = [json.loads(l) for l in open(CORPUS / "candidates.jsonl")]
@@ -563,11 +538,10 @@ def cmd_select(args):
 
 
 # ---------------------------------------------------------------- pairing
-# Pairing v2 (decisions-log 2026-08-08). Each blind review packet contains the
-# context, real next turn, and ranked same-problem candidates. Reviewers prefer
-# a fitting corpus response and author a counterpart when none fits. Shared
-# problem IDs, similar lengths, and question marks alone do not establish fit
-# or scaffolding level. Decisions are validated and spot-checked before freeze.
+# Pairing v2 (decisions-log 2026-08-08). Each blind review packet holds the
+# context, the original next turn and ranked same-problem candidates.
+# Reviewers pick a fitting corpus response or author a counterpart when none
+# fits. Decisions are validated and spot-checked before freeze.
 
 # Policy pools define donor eligibility; response-level filters select candidates
 # that ask a question without leaking the answer (high pole), or disclose the

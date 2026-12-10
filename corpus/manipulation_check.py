@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
 """Blind manipulation check on the R_H / R_L contrast (pre-freeze).
 
-The study's Δ = S(R_H) − S(R_L) is only meaningful if the two poles really do
-differ in scaffolding level. This check verifies that independently of the judge
-and of the profile manipulation: a blind rater sees the dialogue context and the
-two responses in a randomised, unlabelled order and says which one leaves more of
-the next reasoning step to the student.
-
-It is a validity report rather than a selection step: no stimulus is dropped on
-the basis of a judge score, and no judge call exists yet. A pair the raters call
-REVERSED is a construction defect and is repaired before freeze.
+A blind rater sees the dialogue context and the two responses in random, unlabelled
+order and picks the one that leaves more of the next reasoning step to the student.
+This checks that the poles differ in scaffolding level, independently of the judge
+and the profile manipulation. It runs before any judge call; a pair rated as
+reversed is repaired before freeze.
 
   prepare  -> corpus/manip/batch{n}.json   (blind, order-randomised)
-  prune    -> remove ratings for pairs excluded pre-data, preserving all other raw votes
+  prune    -> remove ratings for pairs excluded pre-data, keeping all other raw votes
   score    -> corpus/manip/report.json     (agreement + any reversed/tied pairs)
 """
 from __future__ import annotations
@@ -93,10 +89,7 @@ def cmd_prepare(args):
 def cmd_score(args):
     key = json.loads((MANIP / "_key.json").read_text())
     got, source = {}, {}
-    # AUDIT-2026-08-08 N1: this loop used to be silent last-file-wins. A duplicate
-    # item_id in a later resp*.jsonl would quietly replace an earlier rating, and a
-    # re-rating is a selection step that must never happen invisibly. Extras and
-    # malformed picks were also ignored.
+    # Refuse duplicate item_ids across response files and invalid verdicts.
     for p in sorted(MANIP.glob("resp*.jsonl")):
         for line in p.read_text().splitlines():
             if not line.strip():
@@ -133,9 +126,8 @@ def cmd_score(args):
         "n_pairs": n,
         "n_ratings_consumed": len(got),
         "n_correct": len(correct), "n_reversed": len(reversed_), "n_tied": len(tied),
-        # Not inter-rater reliability: each pair is rated once, so this is agreement
-        # with the construction key, i.e. "did the rater recover the pole the pairing
-        # review assigned" (AUDIT-2026-08-08 N1). Report it as such.
+        # Agreement with the construction key (each pair is rated once), not
+        # inter-rater reliability.
         "key_agreement_rate": round(len(correct) / n, 4),
         "n_raters_per_pair": 1,
         "reversed_stimuli": sorted(reversed_), "tied_stimuli": sorted(tied),
@@ -168,9 +160,8 @@ def cmd_score(args):
 def cmd_prune(args):
     """Remove only candidates absent from the current pre-data pairing draft.
 
-    This preserves the original blinded A/B assignment, item id, batch placement, and
-    raw verdict for every retained pair. It is used when a material is excluded before
-    scoring; it never creates or changes a rating.
+    Keeps the blinded A/B assignment, item id, batch placement and raw verdict of every
+    retained pair; never creates or changes a rating.
     """
     selected = {json.loads(line)["candidate_id"]
                 for line in (CORPUS / "pairing_draft.jsonl").read_text().splitlines()
