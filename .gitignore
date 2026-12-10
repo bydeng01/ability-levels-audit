@@ -16,23 +16,10 @@ results/cache/*
 # Regenerated analysis output; keep it outside the live runner's clean-tree check.
 analysis/out/
 
-# Local manuscript sources and generated LaTeX fragments.
-NeurIPS_2026_newinml/
-AAAI_Student_Abstract_2027/
-paper/
-analysis/figures/*_caption.tex
-analysis/figures/fig3_float.tex
-
 # Rendered figures are build outputs of analysis/figures/fig{1,2,3}.py.
 analysis/figures/*.pdf
 analysis/figures/*.png
 analysis/figures/*.svg
-
-# Superseded figure scripts, kept locally for provenance only.
-analysis/figures/_superseded/
-
-# Local scratch and unrelated documents.
-output/
 
 # Local archives.
 /.local-archive/
