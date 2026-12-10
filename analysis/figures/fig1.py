@@ -2,8 +2,8 @@
 """Registered scaffolding-preference figure (PREREGISTRATION section 7).
 
 Panel (a) shows arm means and BCa intervals. Panel (b) shows the registered
-PAG estimand and its interval directly. The power band applies to the weak
-stratum only; its solid and fringed edges bracket the simulated 80% crossing.
+PAG estimate and its interval, with a power band on the weak stratum whose solid
+and fringed edges bracket the simulated 80% crossing.
 
 Reads the released scores and analysis/out/summary.json through _data.
 Run from the repository root: python3 analysis/figures/fig1.py
@@ -15,10 +15,9 @@ import matplotlib.pyplot as plt
 import _data
 import _style
 
-# Included as \includegraphics[width=\linewidth]{figures/fig1.pdf}.
-# Changing one of these two without the other reintroduces the scale bug.
+# Must match the manuscript's \includegraphics[width=\linewidth].
 FRAC_LINEWIDTH = 1.0
-ASPECT = 0.464          # 5.50 x 2.55in: 0.61in shorter than the shipped build
+ASPECT = 0.464          # 5.50 x 2.55in
 
 ARMS = ("D", "P_nov", "P_adv")
 LABEL = {"P_nov": "stated novice", "P_adv": "stated advanced",
@@ -27,10 +26,10 @@ X = {"weak": 0.0, "strong": 1.0}
 NUDGE = {"P_nov": -0.045, "P_adv": +0.045, "D": 0.0}
 
 XLO_A = -0.28
-YLIM_A = (2.05, 3.62)   # caption discloses the truncation; data floor is 2.125
+YLIM_A = (2.05, 3.62)   # axis truncated; lowest value 2.125
 YLIM_B = (-0.52, 0.64)
 XLIM_B = (-0.52, 1.52)
-BAND_HALF_W = 0.32      # the band is a property of the weak column alone
+BAND_HALF_W = 0.32      # x half-width of the power band (weak column only)
 
 LABEL_GAP_PT = 7.0      # marker to the start of its label
 EDGE_PAD_PT = 1.0       # slack between the longest label and the axes edge
@@ -41,14 +40,7 @@ def cell(arm, stratum):
 
 
 def _size_pt(fig, renderer, s, fontsize):
-    """Rendered (width, height) of a string, in points.
-
-    Measured rather than counted: "no profile ($D$)" is three characters longer than
-    "stated novice" and narrower on the page, because the parens and the italic
-    D are narrow and mathtext is not set in the text font.  Sizing panel (a)'s
-    right margin off character counts is what let the shipped fig2 clip a title
-    mid-word at the canvas edge.
-    """
+    """Rendered (width, height) of a string, in points."""
     t = fig.text(0.0, 0.0, s, fontsize=fontsize)
     bb = t.get_window_extent(renderer=renderer)
     t.remove()
@@ -56,11 +48,8 @@ def _size_pt(fig, renderer, s, fontsize):
 
 
 def _repel(values_pt, min_gap):
-    """Smallest order-preserving push that opens ``min_gap`` between neighbours.
-
-    Recentred on the input centroid, so the label block stays where the data is
-    and no label travels further than the type demands.  The leader lines keep
-    the residual displacement readable.
+    """Smallest order-preserving shift that leaves ``min_gap`` between neighbours,
+    recentred on the input centroid.
     """
     order = sorted(range(len(values_pt)), key=lambda i: values_pt[i])
     out = [0.0] * len(values_pt)
@@ -78,8 +67,7 @@ def main() -> None:
     S = _data.SUMMARY
     pag = {"weak": S["primary_PAG_weak"], "strong": S["secondary_PAG_strong"]}
 
-    # PAG is the vertical gap between the two profile arms in (a).  Assert the
-    # identity instead of trusting that the two panels agree.
+    # PAG equals the vertical gap between the two profile arms in (a).
     for stratum in ("weak", "strong"):
         gap = cell("P_nov", stratum)["mean"] - cell("P_adv", stratum)["mean"]
         assert abs(gap - pag[stratum]["mean"]) < 1e-9, f"PAG != nov - adv, {stratum}"
@@ -113,9 +101,7 @@ def main() -> None:
 
     ax.set_ylim(*YLIM_A)
 
-    # Right margin solved from the measured width of the widest label instead
-    # of hand-tuned.  The label block has to clear the axes edge, and the
-    # points-to-data conversion depends on the limit being solved for.
+    # Right limit solved from the measured width of the widest label.
     sizes = {arm: _size_pt(fig, renderer, LABEL[arm], _style.PT["small"])
              for arm in ARMS}
     w_pt = max(w for w, _ in sizes.values())
@@ -162,8 +148,8 @@ def main() -> None:
                     color=_style.COLOR["band_fringe"], lw=0, zorder=0)
     ax.fill_between(span, -band_lo, band_lo,
                     color=_style.COLOR["band"], lw=0, zorder=0)
-    # Rule the fringe edge: at this size the two greys read as one band, and the
-    # two-tone is there to show that the crossing is only bracketed.
+    # Line at the fringe edge keeps the two grey tones distinct; the fringe marks
+    # the bracket around the 80% crossing.
     for edge in (-band_hi, band_hi):
         ax.plot(span, (edge, edge), color=_style.COLOR["band_edge"],
                 lw=0.5, ls=(0, (2.0, 1.6)), zorder=1)

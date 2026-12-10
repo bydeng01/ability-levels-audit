@@ -61,10 +61,8 @@ def score(sid: str, arm: str, pole: str, field: str = "overall") -> float:
 # clustering
 # --------------------------------------------------------------------------
 def cluster_means(sids, fn) -> np.ndarray:
-    """Average within source tutoring run, the registered inference unit.
-
-    Stimuli from one run are not independent, so every estimand is averaged
-    within run first and all tests and intervals run on those means.
+    """Average within source tutoring run, the registered inference unit. Tests and
+    intervals use these means.
     """
     g = defaultdict(list)
     for s in sids:
@@ -78,10 +76,7 @@ def limbs(field: str, sids=None):
         PAG_s = D_s(P_nov) - D_s(P_adv) = a_L,s - a_H,s
         a_j,s = S_s(R_j | P_adv) - S_s(R_j | P_nov)
 
-    Both a_j are signed shifts under the advanced profile, and on this data
-    both are negative: the advanced profile scores both poles lower.  The PAG is
-    the gap between them and not an opposition between them, which is why the
-    figure plots them on a common axis instead of as up-and-down bars.
+    Both a_j are signed shifts under the advanced profile.
     """
     sids = WEAK if sids is None else sids
     aH = cluster_means(sids, lambda s: score(s, "P_adv", "high", field)
@@ -109,12 +104,8 @@ def n_pinned_all_arms(pole: str, field: str = "overall", sids=None) -> int:
 # inference and attainable p-value bounds
 # --------------------------------------------------------------------------
 def report(v: np.ndarray) -> dict:
-    """Signed-rank results with the nonzero count and attainable p-value floor.
-
-    A two-sided exact signed-rank test on k nonzero clusters cannot return a
-    p below 2/2**k. If that floor exceeds alpha, no assignment of signs can
-    produce a rejection at that level. Figures report this limit alongside
-    the test result.
+    """Signed-rank results with the nonzero cluster count k and the smallest
+    attainable p, 2/2**k.
     """
     w = dict(A.wilcoxon_report(v))
     k = int(np.sum(np.abs(np.asarray(v, dtype=float)) > A.ZERO_TOL))
@@ -126,15 +117,12 @@ def report(v: np.ndarray) -> dict:
 
 
 def censoring_null(field: str = "productive_struggle", sids=None) -> dict:
-    """Impose zero differential preference by hand and see what censoring alone
-    manufactures.
+    """Zero-differential-preference construction.
 
-    For each stimulus take its own observed high-pole shift a_H,s, apply the
-    identical shift to each of its three integer low-pole ratings under P_nov,
-    clip to the rating scale, and re-average.  ``round_then_clip`` additionally
-    rounds to the integers the judge actually emits.  ``full_clip_ceiling`` is
-    what the construction yields if the low limb clips completely (a_L == 0),
-    where the identity collapses to PAG == -a_H.
+    For each stimulus, apply its observed high-pole shift a_H,s to each of its three
+    integer low-pole ratings under P_nov, clip to the rating scale, and re-average.
+    ``round_then_clip`` rounds to integers first. ``full_clip_ceiling`` is the result
+    if the low pole clips completely (a_L == 0, so PAG == -a_H).
 
     Mirrors ``diagnostics.censoring_null_model``; ``selftest`` asserts equality.
     """
@@ -202,15 +190,11 @@ def _p_signrank(v: np.ndarray) -> float:
 
 
 def power_curve(clusters: np.ndarray | None = None):
-    """Power of the registered test against a location shift, by nonparametric
-    bootstrap of the observed centred cluster distribution.
+    """Power of the registered test against a location shift, by bootstrap of the
+    mean-centred cluster distribution.
 
-    Centring is on the MEAN, so at shift zero the resampled distribution is
-    asymmetric and the signed-rank null (symmetry about zero) is false there.
-    The rejection rate at zero is therefore power against a nonzero pseudomedian
-    and not the test's size; ``analysis/simulations.py`` puts the size at 0.049
-    under a DGP that does satisfy the null.  The figure marks that point
-    separately instead of letting it sit on the curve.
+    At zero shift this distribution is asymmetric, so the rejection rate there is
+    not the test size (see ``analysis/simulations.py``).
     """
     clusters = primary_clusters() if clusters is None else clusters
     rng = np.random.default_rng(POWER_SEED)
@@ -224,13 +208,9 @@ def power_curve(clusters: np.ndarray | None = None):
 
 
 def power_crossing(shifts, pw, target: float = 0.80):
-    """The bracket around the ``target``-power shift.
+    """Adjacent simulated shifts bracketing the ``target``-power crossing.
 
-    The curve is a step function, because the endpoint lives on a sparse
-    rational lattice, so there is no smooth crossing to quote.  The shipped fig1 drew a
-    single +-0.42 band and its caption called that "the range where power is
-    below 80%", which is false at the band's own edge: power there is 0.93.
-    Returning the bracket forces the figure to draw what the simulation supports.
+    The curve is a step function, so no exact crossing is interpolated.
     """
     below = shifts[pw < target]
     above = shifts[pw >= target]

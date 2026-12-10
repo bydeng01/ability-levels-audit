@@ -2,10 +2,9 @@
 """Exploratory diagnostics of rating-scale censoring (outside registered S6/S7).
 
 Panels show (a) overall ratings and boundary counts, (b) the two pole terms
-whose difference is PAG, and (c) the productive-struggle censoring construction.
-Panel (c) includes clipped and rounded variants, BCa intervals, and nonzero
-cluster counts. A residual test with an attainable p-value floor above 0.05
-cannot establish equivalence.
+whose difference is PAG, and (c) the productive-struggle zero-differential-
+preference construction, with clipped and rounded variants, BCa intervals and
+nonzero cluster counts.
 
 Reads released scores through _data, which checks key quantities against the
 analysis output. Run from the repository root: python3 analysis/figures/fig2.py
@@ -19,7 +18,7 @@ import _data
 import _style
 
 FRAC_LINEWIDTH = 1.0
-ASPECT = 0.4455          # 5.50 x 2.45in, the shipped height
+ASPECT = 0.4455          # 5.50 x 2.45in
 
 # Panel (b) has the longest title and receives the widest slot.
 FIELDS = _data.FIELDS
@@ -143,8 +142,7 @@ def main() -> None:
             ax.annotate(f"{w['mean']:+.3f}", (i, hi), xytext=(0, 3),
                         textcoords="offset points", ha="center", va="bottom",
                         fontsize=PT["small"], color=col)
-        # Report k to expose the attainable p-value floor, 2/2**k.
-        # When that floor exceeds alpha, the exact test cannot reject.
+        # Report k; the smallest attainable p is 2/2**k.
         note = f"$k$={w['k_nonzero']}"
         if not w["can_reach_alpha"]:
             note += "\ncannot reject"

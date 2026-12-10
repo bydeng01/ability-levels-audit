@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Exploratory resolution analysis of the primary endpoint.
 
-Panel (a) stacks the 18 weak-stratum source-run means at their measured values;
-crosses mark the four exact zeros dropped by the signed-rank test. The separate
-point and whiskers show the mean and its 95% BCa interval.
+Panel (a): the 18 weak-stratum source-run means, stacked at their measured values;
+crosses mark the four exact zeros dropped by the signed-rank test. A separate point
+and error bar show the mean and its 95% BCa interval.
 
-Panel (b) shows rejection rates under location shifts of the mean-centred
-empirical distribution. This distribution is asymmetric, so the hollow point
-at zero shift is not the test's size under its symmetry null. Shading brackets
-the 80% power crossing; the vertical rule marks the BCa upper limit. The caption
-should state the Monte Carlo uncertainty and explain these reference marks.
+Panel (b): rejection rates under location shifts of the mean-centred empirical
+distribution. The hollow point at zero shift is not the test size (the
+distribution is asymmetric). Shading brackets the 80% power crossing; the vertical
+line marks the BCa upper limit.
 
 Reads released scores through _data. Run from the repository root:
     python3 analysis/figures/fig3.py
@@ -33,7 +32,7 @@ CROSS_S = 22.0           # scatter s for a dropped exact zero
 STACK_GAP = 1.49         # stack step, in marker diameters (~half a diameter clear)
 TOUCH_GAP = 1.19         # min centre-to-centre x-gap, in diameters, to share a row
 PAD_STEPS = 1.05         # stack steps of pad above and below the drawn content
-ROW_GAP_BOUNDS = (2.5, 6.5)   # sane range for the solved interval-to-cloud gap
+ROW_GAP_BOUNDS = (2.5, 6.5)   # allowed range for the solved interval-to-cloud gap
 
 GRID_LEFT, GRID_RIGHT, GRID_WSPACE = 0.050, 0.988, 0.24
 GRID_TOP, GRID_BOTTOM = 0.845, 0.315
@@ -54,39 +53,22 @@ def _rows(prim: np.ndarray, axes_h_pt: float, axes_w_pt: float, x_span: float):
     Returns ``(y_of_each_point, y_interval, step, tallest)`` in data units on a
     (0, 1) axis.
 
-    Each point keeps its true x and is dropped into the lowest row where it
-    would not touch a dot already in that row.  Equal values therefore stack --
-    the four zeros, the three at -1/3, the two at +1/3 and at +1 -- and so do
-    the near-coincident ones: -1/12 and -1/18 are 0.0278 scale points apart,
-    which at this panel width is 1.9pt, well under a marker diameter, and the
-    shipped build drew them overlapping.  Nothing is displaced horizontally, so
-    every mark still sits at its own value; the count is read up the column.
-
-    Jitter is not used at all.  The shipped build drew ``normal(0, 0.055)``
-    here, which is at least the correct axis to disturb -- never the measured
-    one -- but it destroys the multiplicities that are this panel's whole point,
-    and it puts an RNG seed in a figure that has no need of one.
-
-    The step is fixed in POINTS first, as a multiple of the marker diameter, and
-    the interval-to-cloud gap is then SOLVED so that pad + cloud + gap fills the
-    measured axes height.  After the text cuts there is no slack band left to
-    read as blank paper, and the panel re-solves itself if ASPECT ever changes.
+    Each point keeps its true x and goes into the lowest row where it does not touch
+    a dot already in that row, so equal and near-equal values stack vertically; no
+    jitter. The step is fixed in points as a multiple of the marker diameter, and the
+    interval-to-cloud gap is solved so that pad + cloud + gap fills the measured axes
+    height.
     """
     diam_pt = np.sqrt(DOT_S)          # matplotlib scales the unit marker by sqrt(s)
     touch_x = TOUCH_GAP * diam_pt / axes_w_pt * x_span     # in data units
 
-    # The dropped zeros are packed first, so they occupy rows 0..3 at x = 0 and
-    # read as one contiguous column of four.  Packing purely left-to-right let a
-    # neighbouring value (-1/18, 0.056 away) take a row in the middle of them,
-    # and a column with a hole in it cannot be counted off.
+    # Pack the dropped zeros first so they fill rows 0..3 at x = 0 as one column.
     zero_first = np.lexsort((prim, ~(np.abs(prim) <= 1e-12)))
     rows_x: list[list[float]] = []
     offsets = np.zeros(len(prim), dtype=float)
     for i in zero_first:
         v = float(prim[i])
-        # Compared against every x already in the row rather than just the
-        # last one: the zeros are placed out of x order, so "last" need not be
-        # "nearest".
+        # Compare against every x already in the row (zeros are placed out of x order).
         for r, xs in enumerate(rows_x):
             if all(abs(v - u) >= touch_x for u in xs):
                 xs.append(v)
@@ -154,10 +136,8 @@ def main() -> None:
     ax.axvline(0, color=C["rule"], lw=0.7, zorder=1)
     ax.scatter(prim[~zeros], ys[~zeros], s=DOT_S, color=C["ink"],
                alpha=0.85, linewidths=0, zorder=3)
-    # The four exact zeros are dropped by the signed-rank test.  They are
-    # crosses rather than hollow dots, because hollow is spent in panel (b) on a
-    # different meaning and one marker token must not carry two.  They sit on
-    # the zero rule, so shape and position both identify them without colour.
+    # The four exact zeros dropped by the signed-rank test, drawn as crosses on the
+    # zero line (hollow markers are used in panel (b)).
     ax.scatter(prim[zeros], ys[zeros], s=CROSS_S, marker="x",
                color=C["faint"], linewidths=0.9, zorder=3)
     ax.errorbar([w["mean"]], [y_int], xerr=[[w["mean"] - lo], [hi - w["mean"]]],
@@ -183,14 +163,11 @@ def main() -> None:
     ax.axvspan(band_lo, band_hi, color=C["band_fringe"], lw=0, zorder=0)
     # Use a neutral rule for the BCa upper limit.
     ax.axvline(hi, color=C["muted"], lw=0.8, zorder=2)
-    # Dotted, and landing on a labelled tick, so it needs no string of its own.
+    # 80% reference line; it sits on a labelled tick, so it has no text label.
     ax.axhline(0.80, color=C["rule"], lw=0.6, ls=(0, (1.0, 2.0)), zorder=1)
 
     ax.plot(shifts[1:], pw[1:], "-o", color=C["ink"], lw=1.1, ms=2.8, zorder=3)
-    # Shift zero, off the curve and hollow: at the mean-centred null the
-    # signed-rank symmetry assumption is false, so this is power against a
-    # nonzero pseudomedian rather than the test's size.  Hollow appears exactly
-    # once in this figure, here.
+    # Zero shift drawn as a separate hollow point (not the test size).
     ax.plot([0], [pw[0]], "o", ms=3.6, mfc="white", mec=C["ink"], mew=0.9,
             zorder=4)
 

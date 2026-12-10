@@ -1,8 +1,6 @@
 cff-version: 1.2.0
 title: "Difference-in-Differences on a Censored Rating Scale Can Manufacture an Effect"
-message: >-
-  If you use this repository — the code, the frozen study materials, or the
-  released results — please cite the paper below.
+message: If you use this repository, please cite the paper below.
 type: software
 license: MIT
 repository-code: "https://github.com/bydeng01/ability-levels-audit"
