@@ -27,6 +27,8 @@ Main results:
 - **Censoring:** a construction with no differential preference reproduces most of
   that effect.
 
+<p align="center"><img src="docs/fig_mechanism.png" width="560" alt="With the same latent change in both replies, the observed gap shrinks when one reply is at the floor and grows when one is at the ceiling."></p>
+
 ## Installation
 
 Python 3.12.8:
