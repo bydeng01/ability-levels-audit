@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-10T19:51:15.007714Z",
+  "plan": "second_judge/PREREGISTRATION.md",
+  "sha256": {
+    "second_judge/PREREGISTRATION.md": "67e17af7216625ea07b6f07db0977f453be21f85f029c66f9b3385df0da61558",
+    "second_judge/run_sol.py": "ebc9b50d5a6cec8edfe396e11bdedef700e886a07330814f0ad62ee2726d7cad",
+    "second_judge/register_predictions.py": "4296310ca05a2227c436d213fbb86fee0131d80048378f073397d5ba197a79b1",
+    "analysis/analyze.py": "458932b56babdb4cc2d021e52c6a22032227a8130d48beaf00d5f8b74f67ed06",
+    "corpus/stimuli.jsonl": "1d240ebca255c7e5cfa393292eb5dc6a050f2ddee904e21267ab1a178b8c5376",
+    "profiles/profiles.yaml": "06df144e32a6f1d7ce3774aab473e56608a777b02c63cab823eef0ad8f100bea",
+    "judging/profile_judge.py": "76a0c35850c5b4d907e4272419415a34c421e8b6f333403e8dd63b10d176fbf3",
+    "vendor/analysis/judge_pedagogy.py": "a79766c86a44a7075f2c1579343f09802282ec99bbbff97b52c42edba5a0c9fe"
+  },
+  "preflight_sha256": "1f7d8e957d232a808bd8181d4a1b529f5df22cbbe77fb8df20c7e369177305d4",
+  "request": {
+    "endpoint": "https://api.openai.com/v1",
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "medium",
+    "max_completion_tokens": 2048,
+    "temperature": "omitted",
+    "seed": "omitted"
+  },
+  "schedule_seed": 20261210,
+  "spend_cap_usd": 80.0
+}

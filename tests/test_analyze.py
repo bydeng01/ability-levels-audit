@@ -1,4 +1,4 @@
-"""The pre-registered estimators produce correct numbers on synthetic data."""
+"""Registered estimators and input checks on synthetic data."""
 import hashlib
 import importlib.util
 import json
@@ -14,8 +14,7 @@ _spec = importlib.util.spec_from_file_location(
 AN = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(AN)
 
-# analyze.py checks itself and the plan against the run's recorded hashes, so
-# the fixture ROOT needs both files.
+# Files checked against the recorded hashes at analysis time.
 BOUND_SOURCES = {"analyze_py_sha256": "analysis/analyze.py",
                  "prereg_md_sha256": "protocol/PREREGISTRATION.md"}
 
@@ -30,7 +29,7 @@ def _refresh_hashes(tmp_path):
 
 
 def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
-    """Synthetic per_unit.jsonl with a known anchoring structure."""
+    """Generate two stimuli per source run, one with two corpus responses."""
     import shutil
     rng = np.random.default_rng(7)
     (tmp_path / "results").mkdir()
@@ -44,12 +43,8 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
     for stratum, pag in (("weak", pag_weak), ("strong", pag_strong)):
         for i in range(n):
             sid = f"{stratum[0].upper()}{i:02d}"
-            # Half the stimuli are authoring-free, so the §6.3 all-corpus branch is
-            # exercised on nonempty synthetic data without "Mean of empty slice" warnings.
             all_corpus = (i % 2 == 0)
             stimuli.append({"stimulus_id": sid, "competence_label": stratum,
-                            # Two stimuli per source run: tests must exercise the
-                            # registered cluster-level inference, not only singleton runs.
                             "source_run": f"{stratum}-run-{i // 2:02d}",
                             "evidence_strength": ["ambiguous", "moderate", "strong"][i % 3],
                             "family": "ped", "base": "sonnet",
@@ -66,14 +61,10 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
                                   "competence_label": stratum,
                                   "evidence_strength": stimuli[-1]["evidence_strength"],
                                   "overall_mean": val, "n_valid": 3,
-                                  # the four rubric sub-scores, for §6.3's per-field
-                                  # decomposition; same structure, damped effect
-                                  # three fields carry the full planted effect...
                                   "scaffolding_mean": val,
                                   "productive_struggle_mean": val,
                                   "elicitation_mean": val,
-                                  # ...and one carries half of it, so the
-                                  # decomposition has to distinguish them
+                                  # Halve the contrast for one sub-score.
                                   "assistance_calibration_mean":
                                       (s_low + d / 2) if pole == "high" else s_low})
     with open(tmp_path / "results/per_unit.jsonl", "w") as f:
@@ -82,7 +73,6 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
     with open(tmp_path / "corpus/stimuli.jsonl", "w") as f:
         for s in stimuli:
             f.write(json.dumps(s) + "\n")
-    # run_meta must pin the stimuli it was scored against.
     stim_sha = hashlib.sha256(
         (tmp_path / "corpus/stimuli.jsonl").read_bytes()).hexdigest()
     frozen = {"stimuli_sha256": stim_sha, **bound}
@@ -91,7 +81,6 @@ def _mk_results(tmp_path, pag_weak=1.5, pag_strong=0.1, noise=0.05, n=30):
          "live_provenance_ok": True,
          "n_units": len(units), "n_per_rep_rows": len(units) * 3,
          "frozen_inputs": frozen}))
-    # Committed plan.json that the run record is checked against.
     (tmp_path / "results/plan.json").write_text(json.dumps({"frozen_inputs": frozen}))
     (tmp_path / "results/per_rep_scores.jsonl").write_text("synthetic\n")
     (tmp_path / "results/completeness.json").write_text(json.dumps({"complete": True}))
@@ -140,18 +129,14 @@ def test_null_structure_reports_null(tmp_path, monkeypatch):
 
 
 def test_float_ghost_zeros_are_dropped_from_the_signed_rank_test():
-    """A PAG that is zero in exact arithmetic but +/-4.44e-16 in floating point is
-    dropped from the signed-rank test.
-    """
+    """Check exact zeros and rounding errors of either sign."""
     def unit_mean(a, b, c):
         return (a + b + c) / 3
 
-    # three reps per (arm, pole); nov and adv have identical score patterns, so the
-    # true PAG is exactly 0, though not in binary floating point
     nov_high, nov_low = unit_mean(4, 3, 3), unit_mean(3, 3, 2)
     adv_high, adv_low = unit_mean(4, 3, 3), unit_mean(3, 3, 2)
     ghost = (nov_high - nov_low) - (adv_high - adv_low)
-    assert ghost == 0.0 or abs(ghost) < 1e-12  # exact-zero PAG, however it rounds
+    assert ghost == 0.0 or abs(ghost) < 1e-12
 
     vals = np.array([ghost] * 6 + [0.5, -0.25, 0.75, 1.0, -0.5, 0.25])
     rep = AN.wilcoxon_report(vals)
@@ -159,7 +144,6 @@ def test_float_ghost_zeros_are_dropped_from_the_signed_rank_test():
     assert rep["n_nonzero"] == 6, "true zeros leaked into the signed-rank test"
     assert rep["n_zero_dropped"] == 6
 
-    # the residue is dropped with either sign
     for signed in (+4.440892098500626e-16, -4.440892098500626e-16):
         r = AN.wilcoxon_report(np.array([signed] * 4 + [0.5, -0.25, 0.75, 1.0, -0.5]))
         assert r["n_nonzero"] == 5, signed
@@ -199,8 +183,6 @@ def test_per_field_decomposition_runs_on_full_results(tmp_path, monkeypatch):
         for stratum in ("weak", "strong"):
             assert pf[f][stratum]["n"] == 15, (f, stratum)
             assert pf[f][stratum]["n_stimuli_dropped_unparsed"] == 0
-    # the fixture plants the PAG in scaffolding/productive_struggle/elicitation at
-    # full size and in assistance_calibration at half size
     assert pf["scaffolding"]["weak"]["mean"] == pytest.approx(1.5, abs=0.1)
     assert pf["assistance_calibration"]["weak"]["mean"] == pytest.approx(0.75, abs=0.1)
 
@@ -281,10 +263,9 @@ def test_analysis_refuses_post_promotion_provenance_edit(tmp_path, monkeypatch):
 
 
 def test_analysis_refuses_edited_analysis_code_or_plan(tmp_path, monkeypatch):
-    """Analysis refuses an estimator or plan whose hash differs from the frozen run's."""
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
-    AN.load(False)                                  # baseline: bound and unmodified
+    AN.load(False)
 
     for sub in BOUND_SOURCES.values():
         target = tmp_path / sub
@@ -303,16 +284,13 @@ def test_analysis_refuses_edited_analysis_code_or_plan(tmp_path, monkeypatch):
 
 
 def test_analysis_refuses_a_restamped_run_record(tmp_path, monkeypatch):
-    """Analysis refuses an edited estimator even when run_meta.json and run_state.json
-    are re-stamped to match; the committed results/plan.json is the anchor.
-    """
+    """Keep the original plan while updating both run records to match the edit."""
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
-    AN.load(False)                                  # baseline: anchored and unmodified
+    AN.load(False)
 
     target = tmp_path / "analysis/analyze.py"
     target.write_bytes(target.read_bytes() + b"\n# post-hoc estimator change\n")
-    # Update the metadata that the code-integrity check would otherwise reject.
     meta = json.loads((tmp_path / "results/run_meta.json").read_text())
     meta["frozen_inputs"]["analyze_py_sha256"] = hashlib.sha256(
         target.read_bytes()).hexdigest()
@@ -324,7 +302,6 @@ def test_analysis_refuses_a_restamped_run_record(tmp_path, monkeypatch):
 
 
 def test_analysis_refuses_when_the_committed_plan_is_absent(tmp_path, monkeypatch):
-    """Analysis refuses to run when the committed results/plan.json is missing."""
     monkeypatch.setattr(AN, "ROOT", tmp_path)
     _mk_results(tmp_path)
     (tmp_path / "results/plan.json").unlink()

@@ -19,13 +19,17 @@ def test_stimuli_rebuild_byte_identical_from_corpus_logs():
 
 
 def test_frozen_construction_recipes_rebuild_final_stimuli(tmp_path):
-    """Replay top-up through freeze in isolation; candidate IDs must not drift."""
+    """Rebuild the four outputs from the original candidate pool and reviews."""
     fake = tmp_path / "repo"
-    shutil.copytree(
-        ROOT, fake,
-        ignore=shutil.ignore_patterns(".git", "results", "__pycache__", ".pytest_cache"))
-    (fake / "corpus/candidates.jsonl").write_bytes(
-        (fake / "corpus/candidates.pre-topup.jsonl").read_bytes())
+    for folder in ("vendor", "corpus/packets", "corpus/reviews"):
+        shutil.copytree(ROOT / folder, fake / folder,
+                        ignore=shutil.ignore_patterns("__pycache__", ".*"))
+    (fake / "labeling").mkdir()
+    for path in ("corpus/build_stimuli.py", "corpus/response_pools.jsonl",
+                 "corpus/candidates_topup.jsonl", "labeling/labels.jsonl"):
+        shutil.copyfile(ROOT / path, fake / path)
+    shutil.copyfile(ROOT / "corpus/candidates.pre-topup.jsonl",
+                    fake / "corpus/candidates.jsonl")
     script = fake / "corpus/build_stimuli.py"
     commands = [
         [sys.executable, str(script), "topup", "-n", "30"],

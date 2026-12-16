@@ -1,10 +1,28 @@
-.git
-.dockerignore
-.venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-.DS_Store
+*
+!requirements.txt
+!analysis/
+!corpus/
+!judging/
+!labeling/
+!profiles/
+!protocol/
+!results/
+!second_judge/
+!third_judge/
+!tests/
+!vendor/
 
-# Local archives.
-/.local-archive/
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+analysis/out/
+analysis/figures/*.pdf
+analysis/figures/*.png
+analysis/figures/*.svg
+results/tmp.*
+results/cache/*
+!results/cache/profile_pedagogy_cache.json
+*_judge/results/*.log
+*_judge/results/wire.jsonl

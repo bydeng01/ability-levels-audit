@@ -1,4 +1,4 @@
-"""Spend ledger + circuit breaker guarantees."""
+"""Spending limits and the response quality threshold."""
 import json
 import pytest
 
@@ -8,12 +8,7 @@ from judging.run_study import (Breaker, SpendLedger, BREAKER_WARMUP,
 
 @pytest.fixture(autouse=True)
 def _isolate_results_namespace(tmp_path, monkeypatch):
-    """Point the runner's module-global RESULTS at a scratch dir for every test here.
-
-    `SpendLedger._load` looks for a live wire log at `RESULTS / "wire" / "calls.jsonl"`;
-    without this, the released run's wire log would make these tests fail. Production
-    code paths are unchanged.
-    """
+    """Keep the original call log out of the test ledger's search path."""
     import judging.run_study as _rs
     scratch = tmp_path / "results"
     scratch.mkdir(exist_ok=True)
@@ -67,18 +62,15 @@ def test_crash_leaves_precharge_committed(tmp_path):
     led1 = SpendLedger(p, cap_usd=1.0, backend="live")
     led1.charge(0.6, "a")          # crash before settle
     led2 = SpendLedger(p, cap_usd=1.0, backend="live")
-    assert led2.committed == pytest.approx(0.6)  # conservative: still counted
+    assert led2.committed == pytest.approx(0.6)
     with pytest.raises(SystemExit, match="SPEND CAP"):
         led2.charge(0.5, "b")
 
 
 def test_mock_rows_never_consume_the_live_allowance(tmp_path):
-    """An unsettled mock pre-charge, as a crashed rehearsal leaves, does not reduce the
-    live budget.
-    """
     p = tmp_path / "ledger.json"
     mock = SpendLedger(p, cap_usd=1.0, backend="mock")
-    mock.charge(0.9, "rehearsal")                       # deliberately never settled
+    mock.charge(0.9, "rehearsal")  # left unsettled
     assert json.loads(p.read_text())["invocations"][0]["committed_usd"] == 0.9
     live = SpendLedger(p, cap_usd=1.0, backend="live")
     assert live.settled == 0.0 and live.committed == 0.0
@@ -154,9 +146,7 @@ def test_breaker_tolerates_healthy_rate():
 
 
 def test_reply_without_usage_is_refused_and_retried_not_crashed(tmp_path, monkeypatch):
-    """A reply with no usage accounting is refused and retried, and its cost is settled
-    at the full reservation.
-    """
+    """Charge the full reservation for the first attempt when usage is missing."""
     import judging.run_study as RS
     from analysis import judge_pedagogy as JP
 
@@ -186,6 +176,5 @@ def test_reply_without_usage_is_refused_and_retried_not_crashed(tmp_path, monkey
     assert len(rows) == 2, "the refused attempt left no wire record"
     assert rows[0]["degraded"] == "missing usage accounting"
     assert rows[0]["parsed_ok"] is False and rows[0]["scores"] is None
-    # billed but unaccounted: settled at the full reservation, never as free
     assert rows[0]["cost_usd"] == pytest.approx(worst_case_call_usd(spec))
     assert ledger.summary()["this_run_settled_usd"] > worst_case_call_usd(spec)

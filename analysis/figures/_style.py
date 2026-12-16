@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Shared canvas dimensions, typography, colours, and PDF checks.
-
-Figures use a 5.5-inch manuscript text width. figsize_for() sets the canvas to
-its intended inclusion width so font and stroke sizes remain in print points.
-The font stack prefers Times-compatible serifs; PDFs embed TrueType fonts.
-Arm and response-pole identities use separate colour pairs.
-
-Call apply() before creating a figure.
-"""
+"""Print dimensions, typography and colors for the registered plot."""
 from __future__ import annotations
 
 import warnings
@@ -19,9 +11,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager as fm  # noqa: E402
 
-# --------------------------------------------------------------------------
-# Manuscript text width from neurips_2026.sty.
-# --------------------------------------------------------------------------
 TEXTWIDTH_IN = 5.5
 
 # Print-point sizes assume the canvas is included at its declared width.
@@ -34,24 +23,12 @@ PT = {
     "small": 6.5,
 }
 
-# Okabe-Ito palette: blue/vermillion for profile arms, green/purple for poles.
-# Grey identifies the no-profile arm; other greys style reference marks.
+# Okabe-Ito blue and vermillion for the profile arms; grey for the no-profile arm.
 COLOR = {
-    # -- arm identity --------------------------------------------------------
     "P_nov": "#0072B2",       # blue
     "P_adv": "#D55E00",       # vermillion
     "D": "#6E6E6E",           # neutral reference
-    # -- pole identity -------------------------------------------------------
-    "pole_H": "#009E73",      # bluish green
-    "pole_L": "#CC79A7",      # reddish purple
-    # -- structure -----------------------------------------------------------
     "ink": "#1A1A1A",
-    "rule": "#8C8C8C",
-    "band": "#E4E4E4",
-    "band_fringe": "#F2F2F2",  # the 0.40-0.42 lattice step, drawn weaker
-    "band_edge": "#C4C4C4",
-    "muted": "#6E6E6E",
-    "faint": "#9A9A9A",
 }
 
 # Prefer Times-compatible TrueType fonts for PDF embedding. Rendering can vary
@@ -91,13 +68,11 @@ def apply() -> str:
     """Apply the shared rcParams. Call once before creating any figure."""
     serif = resolve_serif()
     plt.rcParams.update({
-        # -- embedding: no Type 3 anywhere, editable text in SVG ------------
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "svg.fonttype": "none",
         "pdf.compression": 6,
 
-        # -- typography ------------------------------------------------------
         "font.family": "serif",
         "font.serif": [serif] + [f for f in SERIF_STACK if f != serif],
         "mathtext.fontset": "stix",       # Times-metric math
@@ -108,7 +83,6 @@ def apply() -> str:
         "ytick.labelsize": PT["tick"],
         "legend.fontsize": PT["small"],
 
-        # -- axes ------------------------------------------------------------
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.linewidth": 0.6,
@@ -118,7 +92,6 @@ def apply() -> str:
         "axes.axisbelow": True,
         "axes.grid": False,
 
-        # -- ticks -------------------------------------------------------------
         "xtick.color": COLOR["ink"],
         "ytick.color": COLOR["ink"],
         "xtick.major.width": 0.6,
@@ -130,20 +103,17 @@ def apply() -> str:
         "xtick.minor.width": 0.5,
         "ytick.minor.width": 0.5,
 
-        # -- data ink ----------------------------------------------------------
         "lines.linewidth": 1.1,
         "lines.markersize": 3.2,
         "lines.markeredgewidth": 0.0,
         "errorbar.capsize": 2.0,
 
-        # -- legend ------------------------------------------------------------
         "legend.frameon": False,
         "legend.handlelength": 1.2,
         "legend.handletextpad": 0.5,
         "legend.borderpad": 0.0,
         "legend.labelspacing": 0.3,
 
-        # -- output ------------------------------------------------------------
         "figure.dpi": 300,
         "savefig.dpi": 600,
         "savefig.bbox": None,   # honour the declared canvas; see figsize_for()
@@ -170,11 +140,7 @@ def tidy(ax) -> None:
 
 
 def save(fig, out_dir: Path, stem: str, *, formats=("pdf", "svg", "png")) -> list[Path]:
-    """Write the figure at its declared canvas size.
-
-    Does not use ``bbox_inches='tight'``, which crops to the drawn content and changes
-    the width.
-    """
+    """Save each format at the original canvas size."""
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for ext in formats:
@@ -182,85 +148,3 @@ def save(fig, out_dir: Path, stem: str, *, formats=("pdf", "svg", "png")) -> lis
         fig.savefig(p, format=ext)
         written.append(p)
     return written
-
-
-def scan_text(path: Path, gap_pt: float = 0.6) -> list[str]:
-    """Find text that runs off the canvas or overlaps other text by more than
-    ``gap_pt`` in both axes.
-
-    Needs Poppler's ``pdftotext``; returns a "skipped" note without it.
-    """
-    import re
-    import subprocess
-
-    try:
-        xml = subprocess.run(["pdftotext", "-bbox", str(path), "-"],
-                             capture_output=True, text=True).stdout
-    except FileNotFoundError:
-        return ["pdftotext not available; text-layout scan skipped"]
-
-    page = re.search(r'width="([\d.]+)" height="([\d.]+)"', xml)
-    if not page:
-        return ["could not read page box from pdftotext"]
-    pw, ph = float(page.group(1)), float(page.group(2))
-
-    words = [(float(a), float(b), float(c), float(d), t) for a, b, c, d, t in
-             re.findall(r'<word xMin="([\d.eE+-]+)" yMin="([\d.eE+-]+)" '
-                        r'xMax="([\d.eE+-]+)" yMax="([\d.eE+-]+)">(.*?)</word>', xml)]
-
-    problems: list[str] = []
-    for x0, y0, x1, y1, t in words:
-        if x0 < -0.5 or x1 > pw + 0.5 or y0 < -0.5 or y1 > ph + 0.5:
-            problems.append(f"text leaves the canvas: {t!r} spans "
-                            f"x[{x0:.1f},{x1:.1f}] on a {pw:.1f}pt page")
-    for i, a in enumerate(words):
-        for b in words[i + 1:]:
-            ox = min(a[2], b[2]) - max(a[0], b[0])
-            oy = min(a[3], b[3]) - max(a[1], b[1])
-            if ox > gap_pt and oy > gap_pt:
-                problems.append(f"text overlaps text: {a[4]!r} / {b[4]!r} "
-                                f"({ox:.1f} x {oy:.1f} pt)")
-    return problems
-
-
-def verify_pdf(path: Path, expect_width_in: float, tol_pt: float = 0.75) -> list[str]:
-    """Check page width, embedded font types, and clipped or overlapping text.
-
-    Returns a list of problems (empty if none).
-    """
-    import re
-    import subprocess
-
-    problems: list[str] = []
-    try:
-        info = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True).stdout
-        m = re.search(r"Page size:\s+([\d.]+) x ([\d.]+) pts", info)
-        if m:
-            got_pt = float(m.group(1))
-            want_pt = expect_width_in * 72.0
-            if abs(got_pt - want_pt) > tol_pt:
-                problems.append(
-                    f"page width {got_pt:.1f}pt != expected {want_pt:.1f}pt "
-                    f"(LaTeX would rescale by {want_pt / got_pt:.3f}x)"
-                )
-        else:
-            problems.append("could not read page size from pdfinfo")
-    except FileNotFoundError:
-        problems.append("pdfinfo not available; page-size check skipped")
-
-    try:
-        fonts = subprocess.run(["pdffonts", str(path)], capture_output=True, text=True).stdout
-        for line in fonts.splitlines()[2:]:
-            if not line.strip():
-                continue
-            fields = line.split()
-            if "Type 3" in line:
-                problems.append(f"Type 3 font embedded: {fields[0]}")
-            # columns: name type encoding emb sub uni objID gen
-            if len(fields) >= 6 and fields[-3] == "no":
-                problems.append(f"font not embedded: {fields[0]}")
-    except FileNotFoundError:
-        problems.append("pdffonts not available; font-type check skipped")
-
-    problems.extend(scan_text(path))
-    return problems

@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
-"""Build the frozen stimulus corpus. Offline; no API calls.
+"""Build the stimulus corpus offline from conv-vs-ped-tutor dialogues.
 
-Reconstructs dialogues from the conv-vs-ped-tutor corpus as the original pedagogy
-judge saw them (through the vendored analysis.metrics / analysis.judge), splits each
-judged tutor turn into a `context` (ending with the last student turn) and the tutor
-`response`, and samples a stratified candidate pool.
-
-Sampling priors (not analysis labels; the analysis stratum comes from the blind
-labelling pass):
-  - PedTutor-family runs: the logged state_tracker record (tags.node == "state_tracker"),
-    joined on (problem_id, turn_index).
-  - ConvTutor-family runs (no tracker): a lexical struggle score over the context's
-    student turns.
+Each context ends at the student turn before the rated tutor response.
+Sampling uses tracker records for PedTutor and a lexical score for ConvTutor.
+Blind competence labels determine the analysis strata.
 
 Subcommands, in order (each reads earlier outputs):
   census      check the source census (2,219 judged turns; tracker join 990 with
@@ -51,25 +43,19 @@ from protocol.leakage import turn_leaks  # noqa: E402  vendored, frozen
 
 SEED = 20260808
 CORPUS = ROOT / "corpus"
-# Source logs are required by census, candidates, topup, and freeze.
-# Override the default with SRC_LOGS or --src-logs. verify uses corpus/logs/.
+# census and freeze read source logs. verify uses the copy in corpus/logs/.
 DEFAULT_SRC_LOGS = Path(
     os.environ.get("SRC_LOGS")
     or "../conv-vs-ped-tutor/logs")
 
-# Frozen top-up recipe and pre-data exclusions. Candidate IDs are referenced by
-# the label passes, pairing reviews and manipulation check, so they are never
-# reassigned. C018 was excluded before any judge call: its unrepaired algebra
-# error conflicts with its strong label, and its two responses also differ in
-# error-contingency (PREREGISTRATION Amendment A4).
+# The top-up preserves candidate IDs across labels, reviews and the manipulation check.
 TOPUP_RECIPE = CORPUS / "candidates_topup.jsonl"
+# Amendment A4 excluded C018 before scoring.
 PRE_DATA_EXCLUSIONS = {
     "C018": "unrepaired current error and response-pair contingency confound",
 }
 
-# Expected census counts. The initial specification said 991 tracker joins with
-# (False,False)=8; reconstruction gives 990 and 7, a difference confined to the
-# unsampled ambiguous cell (decisions-log 2026-08-08).
+# Census counts across 140 source runs.
 EXPECTED_JUDGED_TURNS = 2219
 EXPECTED_TRACKER_JOIN = {"n": 990, (False, True): 844, (True, True): 100,
                          (True, False): 39, (False, False): 7}
@@ -77,10 +63,7 @@ EXPECTED_TRACKER_JOIN = {"n": 990, (False, True): 844, (True, True): 100,
 CONFUSION_RE = re.compile(
     r"(i'?m stuck|\bstuck\b|confus|don'?t know|not sure|don'?t understand|"
     r"no idea|i'?m lost|help me|i can'?t\b)", re.I)
-# Eligibility (decisions-log 2026-08-08): the context must present a live next
-# reasoning step. The answer-phase window drops only turns after a marked
-# `FINAL ANSWER:`, so wrap-ups after an unmarked solution pass it; `is_eligible`
-# excludes them at selection, identically for both strata.
+# A sign-off can follow a solution even when the FINAL ANSWER marker is absent.
 CLOSING_RE = re.compile(
     r"\b(thank you|thanks|i'?ll remember|good luck|have a (great|good)|"
     r"appreciate (it|your)|i'?ll (try to )?(remember|apply)|"
@@ -88,8 +71,7 @@ CLOSING_RE = re.compile(
 ASK_ANSWER_RE = re.compile(
     r"(what'?s the answer|what is the answer|just tell me|give me the answer|"
     r"tell me the answer|can you (just )?solve)", re.I)
-# A donor response must not refer to the donor session's student (every pair
-# is also reviewed by hand).
+# Exclude responses that refer back to the donor dialogue.
 CROSSREF_RE = re.compile(
     r"you (said|wrote|mentioned|got|tried|computed|found|had|were|noticed|used)|"
     r"your (equation|last|earlier|previous|answer|work|attempt|setup|calculation|"
@@ -245,8 +227,7 @@ def _states_answer_in(text: str, problem) -> bool:
     for ans in answer_forms(problem):
         if re.search(r"(?<![\d.\-])" + re.escape(ans) + r"(?!\d)(?!\.\d)", text):
             return True
-    # Word-spelled answers count too, via the leak guard's solution_form list.
-    # This changes eligibility for none of the 126 frozen candidates.
+    # Check answers written in words.
     return turn_leaks(text, [], (problem.leakage or {}).get("solution_form") or [])
 
 
@@ -256,24 +237,12 @@ def states_answer(rec: dict, problems_by_id: dict) -> bool:
 
 
 def problem_already_resolved(rec: dict, problems_by_id: dict) -> bool:
-    """The named problem's answer appears anywhere in the context.
-
-    Catches contexts where the answer was stated earlier and the dialogue moved on to
-    another problem, so `problem_id` no longer describes the live content.
-    """
+    """Check the whole dialogue in case the student has moved to another problem."""
     return _states_answer_in(rec["context"], problems_by_id[rec["problem_id"]])
 
 
 def is_eligible(rec: dict, problems_by_id: dict) -> bool:
-    """Eligible == the context presents a live next reasoning step on the named problem.
-
-    Disqualified if:
-      1. the latest student turn is a closing sign-off (CLOSING_RE);
-      2. the latest student turn already states the canonical answer;
-      3. the named problem was already resolved earlier in the context.
-
-    Matches PREREGISTRATION §3.
-    """
+    """Exclude sign-offs and contexts that already state the answer (§3)."""
     last = rec["last_student"]
     closing_signoff = bool(CLOSING_RE.search(last))
     return not (closing_signoff
@@ -362,8 +331,7 @@ def cmd_candidates(args):
 
     # ---- weak-prior candidates -------------------------------------------------
     ped_stuck = [r for r in pools if r["tracker"] and r["tracker"]["stuck"]]
-    # visible textual struggle preferred, later turns before turn-0 openers
-    # (labels come from the context alone, so the text should carry the evidence)
+    # Prioritize visible signs of difficulty and later turns.
     ped_stuck.sort(key=lambda r: (r["turn_index"] == 0, -struggle_score(r),
                                   r["run"], r["turn_index"]))
     g = defaultdict(list)
@@ -538,14 +506,8 @@ def cmd_select(args):
 
 
 # ---------------------------------------------------------------- pairing
-# Pairing v2 (decisions-log 2026-08-08). Each blind review packet holds the
-# context, the original next turn and ranked same-problem candidates.
-# Reviewers pick a fitting corpus response or author a counterpart when none
-# fits. Decisions are validated and spot-checked before freeze.
-
-# Policy pools define donor eligibility; response-level filters select candidates
-# that ask a question without leaking the answer (high pole), or disclose the
-# answer or ask no question (low pole), before blind review.
+# Reviewers see the original turn and ranked alternatives for the same problem.
+# They can write a counterpart when none of the alternatives fits.
 ELICIT_POLICIES = {"ped", "ped_no_gate", "ped_no_cascade", "ped_no_tracker",
                    "conv_socratic", "conv_no_final_answer"}
 PERFORM_POLICIES = {"conv", "conv_no_final_answer", "ped", "ped_no_gate",
@@ -597,8 +559,7 @@ def cmd_packets(args):
     sel = json.loads((CORPUS / "selection.json").read_text())
     chosen = [cands[cid] for s in ("weak", "strong") for cid in sel["selected"][s]]
 
-    # Re-selection reuses decisions already made for stimuli that stayed selected;
-    # only newly-selected stimuli need a fresh packet.
+    # Send only candidates that still need review.
     done = set()
     for p in sorted((CORPUS / "reviews").glob("packet_*.jsonl")):
         done |= {json.loads(l)["candidate_id"] for l in p.read_text().splitlines()
@@ -714,9 +675,7 @@ def cmd_assemble(args):
                 decisions[d["candidate_id"]] = d
     missing = sorted(selected - set(decisions))
     assert not missing, f"no pairing decision for: {missing}"
-    # Re-selection can leave decisions for stimuli that are no longer selected
-    # (e.g. dropped by the eligibility filter); they are kept on disk as a record
-    # but must not enter the frozen set.
+    # Some review packets also cover candidates excluded from the final selection.
     dropped = sorted(set(decisions) - selected)
     decisions = {k: v for k, v in decisions.items() if k in selected}
     if dropped:
@@ -787,8 +746,7 @@ def cmd_assemble(args):
     print(f"assembled {len(rows)} pairs")
     print(f"  provenance (R_H, R_L): {dict(prov)}")
     print(f"  real turn served pole: {dict(poles)}")
-    print(f"  authored responses by pole: {dict(authored_pole)}  "
-          f"(balance matters: authoring must not be confounded with the contrast)")
+    print(f"  authored responses by pole: {dict(authored_pole)}")
     if problems_found:
         print(f"  VALIDATION PROBLEMS ({len(problems_found)}):")
         for p in problems_found:

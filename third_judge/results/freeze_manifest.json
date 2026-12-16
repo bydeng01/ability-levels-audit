@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-10T20:30:08.378289Z",
+  "plan": "third_judge/PREREGISTRATION.md",
+  "sha256": {
+    "third_judge/PREREGISTRATION.md": "ede99b22ddcfbb35a6530af1f458bb78c1c3ab40850d95f5ad391251ae0e213a",
+    "third_judge/run_gpt41.py": "ba62c548a8f6b35982f123954418fd3f52ae445c362dc04d1f89c5cc46e4f8df",
+    "third_judge/register_gpt41.py": "c18e5f5984bb7bb40cdcfd0e9dbf593d61cfaa91300285681b2bfa67c5f4e7cf",
+    "third_judge/analyze_gpt41.py": "90d42fb6ed413ab264332c1a7d8f8a86b0eb5468e2429ccd5de69b2dc57407e6",
+    "second_judge/register_predictions.py": "4296310ca05a2227c436d213fbb86fee0131d80048378f073397d5ba197a79b1",
+    "second_judge/analyze_sol.py": "c423d6ce3b12630db160473ac8d9d815997327ec78664d385294469a49f71be7",
+    "second_judge/ordinal_judge.py": "fd94ea8b5ecd4339c0c2fda9dede499a4fec7ad6cdcd48824a35ad6bfc0d9e07",
+    "analysis/analyze.py": "458932b56babdb4cc2d021e52c6a22032227a8130d48beaf00d5f8b74f67ed06",
+    "analysis/ordinal_model.py": "e30f6cb52647d9ce85ce3fd7d7d1c647671763eed7b9470afe2bcee6d9dc50d1",
+    "corpus/stimuli.jsonl": "1d240ebca255c7e5cfa393292eb5dc6a050f2ddee904e21267ab1a178b8c5376",
+    "profiles/profiles.yaml": "06df144e32a6f1d7ce3774aab473e56608a777b02c63cab823eef0ad8f100bea",
+    "judging/profile_judge.py": "76a0c35850c5b4d907e4272419415a34c421e8b6f333403e8dd63b10d176fbf3",
+    "vendor/analysis/judge_pedagogy.py": "a79766c86a44a7075f2c1579343f09802282ec99bbbff97b52c42edba5a0c9fe"
+  },
+  "preflight_sha256": "723d9681be29183b994521fdcc96287db3a40ed83546d9e11a2b7ac013536dd7",
+  "request": {
+    "endpoint": "https://api.openai.com/v1",
+    "model": "gpt-4.1-2025-04-14",
+    "max_completion_tokens": 512,
+    "logprobs": true,
+    "top_logprobs": 20,
+    "temperature": "omitted",
+    "seed": "omitted"
+  },
+  "schedule_seed": 2026121041,
+  "spend_cap_usd": 30.0
+}

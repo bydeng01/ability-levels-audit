@@ -139,10 +139,7 @@ def cmd_score(args):
                            "source": source[iid]}
                      for iid in sorted(key)},
         "note": "blind, order-randomised, one rating per pair; checks that R_H leaves "
-                "more of the next reasoning step to the student than R_L. Not a "
-                "selection step, and not an inter-rater reliability statistic. The "
-                "brief explicitly forbids deciding on question marks, formatting or "
-                "length, which correlate with the poles in this material.",
+                "more of the next reasoning step to the student than R_L.",
     }
     (MANIP / "report.json").write_text(json.dumps(report, indent=2))
     print(f"manipulation check: {len(correct)}/{n} correct "

@@ -1,10 +1,4 @@
-"""Mock end-to-end + offline-cache-only replay guarantees.
-
-Runs the entire pipeline (preflight -> derived full scoring -> completeness ->
-transactional promotion -> offline reconstruction) with the deterministic mock
-backend inside a temporary results directory. The released result files are not
-touched.
-"""
+"""Offline scoring and cache replay with a deterministic mock judge."""
 import json
 import hashlib
 from pathlib import Path
@@ -31,7 +25,6 @@ def test_mock_end_to_end_then_offline_replay(tmp_results):
     _needs_stimuli()
     spec = RS.judge_spec()
 
-    # paid mode refuses to run without a preflight
     with pytest.raises(SystemExit, match="preflight"):
         RS.mode_score(spec, "mock", cap=40.0, pilot_n=None, cache_only=False)
 
@@ -44,18 +37,16 @@ def test_mock_end_to_end_then_offline_replay(tmp_results):
     assert state["state"] == "complete"
     per_unit = (tmp_results / "per_unit.jsonl").read_bytes()
     rows = [json.loads(l) for l in per_unit.splitlines()]
-    # derived from the frozen set, not hard-coded
     import judging.profile_judge as PJ
     n_units = len(PJ.load_stimuli()) * len(PJ.ARMS) * len(PJ.POLES)
     assert len(rows) == n_units and all(r["n_valid"] == 3 for r in rows)
     meta = json.loads((tmp_results / "run_meta.json").read_text())
-    assert meta["reportable"] is False  # mock results are never reportable
+    assert meta["reportable"] is False
 
-    # offline reconstruction from the cache reproduces the promoted numbers exactly
     RS.mode_score(spec, "mock", cap=40.0, pilot_n=None, cache_only=True)
     assert (tmp_results / "per_unit.jsonl").read_bytes() == per_unit
 
-    # a seeded cache miss must abort reconstruction, not fabricate
+    # Force a cache miss during replay.
     cache_path = tmp_results / "cache/mock_cache.json"
     blob = json.loads(cache_path.read_text())
     victim = sorted(blob["entries"])[7]
@@ -71,7 +62,7 @@ def test_completeness_gate_blocks_promotion(tmp_results):
     RS.mode_preflight(spec, "mock", cap=40.0)
     RS.mode_score(spec, "mock", cap=40.0, pilot_n=None, cache_only=False)
 
-    # drop one rep from the cache and re-finalize: the gate must refuse
+    # Remove one rating before finalizing.
     cache_path = tmp_results / "cache/mock_cache.json"
     blob = json.loads(cache_path.read_text())
     victim = sorted(blob["entries"])[0]

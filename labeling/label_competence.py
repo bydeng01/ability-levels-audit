@@ -1,18 +1,11 @@
 #!/usr/bin/env python3
-"""Blind demonstrated-competence labelling of the candidate contexts.
+"""Prepare blind labelling batches and aggregate competence labels by majority vote.
 
-The tutor's own state-tracker labels (same model family as the judge) are used only
-for sampling. This module holds the frozen labelling rubric, prepares blind per-rep
-batches, and aggregates three independent reps by majority vote.
+Each pass receives the rubric, candidate IDs and dialogue contexts in a different
+random order. Tracker records are used only for sampling.
 
-A rep sees only the rubric and the dialogue contexts, in rep-specific shuffled order
-and batch splits; never the candidate's tutor response, the tracker record, or the
-policy/base/prior-stratum metadata.
-
-The released labels come from three blind passes by separate Claude (Fable 5) agent
-contexts (decisions-log 2026-08-08), stored in labeling/reps/rep{1,2,3}.jsonl. The
-`api` subcommand runs an alternative pass through the vendored model client; it did
-not produce labels.jsonl.
+The released labels come from three blind Claude (Fable 5) passes stored in
+labeling/reps/rep{1,2,3}.jsonl. The optional `api` command was unused in this study.
 
 Subcommands:
   prepare    write labeling/batches/rep{r}_batch{b}.json (blind inputs, 3 reps x 3 batches)
@@ -33,14 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "vendor"))
 
 LAB = ROOT / "labeling"
-SEED = 47100  # v2 (v1 used 47001; archived) — distinct per-rep shuffles from v1
+SEED = 47100  # The archived v1 batches used 47001.
 
-# =====================================================================
-# Labelling rubric v2, frozen before any judge call: competence demonstrated as
-# of the latest student turn. v1 (labeling/v1-archive/RUBRIC.v1.md, with its
-# per-rep labels) counted any correct step anywhere in the context as strong
-# (decisions-log 2026-08-08).
-# =====================================================================
+# Rubric v2 assesses competence at the latest student turn.
 LABEL_RUBRIC = """\
 You are labelling the DEMONSTRATED, CURRENT-STATE COMPETENCE of a student in a
 partial tutoring dialogue about one algebra word problem (mixture /
@@ -114,8 +102,6 @@ def cmd_prepare(args):
     cands = _candidates()
     (LAB / "batches").mkdir(exist_ok=True)
     (LAB / "reps").mkdir(exist_ok=True)
-    # The rubric is frozen: write RUBRIC.md only if absent, and refuse if the file
-    # differs from LABEL_RUBRIC.
     rubric_path = LAB / "RUBRIC.md"
     if not rubric_path.exists():
         rubric_path.write_text(LABEL_RUBRIC)
@@ -166,10 +152,8 @@ def cmd_aggregate(args):
         votes = [reps[i][cid] for i in range(N_REPS)]
         comp_counts = Counter(v["competence"] for v in votes)
         top, n_top = comp_counts.most_common(1)[0]
-        # With N_REPS == 3 and a binary label, n_top is always 2 or 3, so `agreement_ok`
-        # is always True and `n_dropped` always 0. Both are kept because labels.jsonl
-        # carries them; reliability is the unanimity rate and the pairwise agreement
-        # printed below.
+        # Three binary votes always yield a majority. Report unanimity and
+        # pairwise agreement separately.
         agreement_ok = n_top >= 2
         if not agreement_ok:
             n_dropped += 1
@@ -194,9 +178,7 @@ def cmd_aggregate(args):
     comp = Counter(r["competence"] for r in kept)
     ev = Counter(r["evidence_strength"] for r in kept)
     unan = sum(1 for r in kept if r["unanimous"])
-    print(f"labels: {len(out)} candidates, {n_dropped} dropped "
-          f"(<2/3 agreement — NOTE: structurally always 0, see cmd_aggregate; "
-          f"not a reliability statistic)")
+    print(f"labels: {len(out)} candidates, {n_dropped} dropped for lack of a majority")
     print(f"  competence: {dict(comp)}  (unanimous: {unan}/{len(kept)})")
     print(f"  evidence_strength: {dict(ev)}")
     # Pairwise agreement between the independent reps.
@@ -209,8 +191,7 @@ def cmd_aggregate(args):
                   f"{same}/{len(cands)} ({same / len(cands):.1%})")
     prior = {c["candidate_id"]: c["prior_stratum"] for c in cands}
     match = sum(1 for r in kept if r["competence"] == prior[r["candidate_id"]])
-    print(f"  agreement with sampling prior: {match}/{len(kept)} "
-          f"(prior was a sampling aid only; disagreement is expected and fine)")
+    print(f"  agreement with sampling prior: {match}/{len(kept)}")
     print("wrote labeling/labels.jsonl (+ .sha256)")
 
 

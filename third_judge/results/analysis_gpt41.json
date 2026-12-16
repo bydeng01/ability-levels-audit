@@ -1,0 +1,3994 @@
+{
+  "judge": "GPT-4.1 (gpt-4.1-2025-04-14), OpenAI API direct",
+  "plan": "third_judge/PREREGISTRATION.md",
+  "backends": [
+    "live"
+  ],
+  "registered_6_1": {
+    "n_stimuli": 55,
+    "n_per_stratum": {
+      "weak": 30,
+      "strong": 25
+    },
+    "n_source_runs_per_stratum": {
+      "weak": 18,
+      "strong": 10
+    },
+    "inference_unit": "source_run mean",
+    "four_cell_table": {
+      "delta(D,weak)": {
+        "mean": 2.3163580246913575,
+        "ci95_bca": [
+          1.7546296296296298,
+          2.7129629629629632
+        ],
+        "n_source_runs": 18,
+        "n_stimuli": 30
+      },
+      "delta(P_nov,weak)": {
+        "mean": 2.3950617283950613,
+        "ci95_bca": [
+          1.8425925925925926,
+          2.7561728395061724
+        ],
+        "n_source_runs": 18,
+        "n_stimuli": 30
+      },
+      "delta(P_adv,weak)": {
+        "mean": 2.314814814814815,
+        "ci95_bca": [
+          1.7129629629629628,
+          2.7314814814814814
+        ],
+        "n_source_runs": 18,
+        "n_stimuli": 30
+      },
+      "delta(D,strong)": {
+        "mean": 3.03,
+        "ci95_bca": [
+          2.811111111111111,
+          3.2888888888888888
+        ],
+        "n_source_runs": 10,
+        "n_stimuli": 25
+      },
+      "delta(P_nov,strong)": {
+        "mean": 3.1166666666666667,
+        "ci95_bca": [
+          3.0,
+          3.3
+        ],
+        "n_source_runs": 10,
+        "n_stimuli": 25
+      },
+      "delta(P_adv,strong)": {
+        "mean": 3.293333333333334,
+        "ci95_bca": [
+          2.9766666666666666,
+          3.5333333333333328
+        ],
+        "n_source_runs": 10,
+        "n_stimuli": 25
+      }
+    },
+    "primary_PAG_weak": {
+      "n": 18,
+      "n_nonzero": 9,
+      "n_zero_dropped": 9,
+      "mean": 0.08024691358024688,
+      "median": 0.0,
+      "ci95_bca": [
+        -0.030864197530864286,
+        0.2222222222222222
+      ],
+      "wilcoxon_stat": 13.0,
+      "wilcoxon_p": 0.28125,
+      "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+      "rank_biserial": 0.4222222222222222
+    },
+    "secondary_PAG_strong": {
+      "n": 10,
+      "n_nonzero": 7,
+      "n_zero_dropped": 3,
+      "mean": -0.1766666666666668,
+      "median": -0.08333333333333348,
+      "ci95_bca": [
+        -0.3722222222222224,
+        0.01666666666666658
+      ],
+      "wilcoxon_stat": 5.0,
+      "wilcoxon_p": 0.15625,
+      "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+      "rank_biserial": -0.6428571428571429
+    },
+    "secondary_movement_from_D": {
+      "delta(P_nov)-delta(D), weak": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.07870370370370362,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.023148148148148244,
+          0.2623456790123456
+        ],
+        "wilcoxon_stat": 18.0,
+        "wilcoxon_p": 0.37109375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.34545454545454546
+      },
+      "delta(P_adv)-delta(D), weak": {
+        "n": 18,
+        "n_nonzero": 9,
+        "n_zero_dropped": 9,
+        "mean": -0.0015432098765432538,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.11111111111111113,
+          0.2021604938271605
+        ],
+        "wilcoxon_stat": 20.0,
+        "wilcoxon_p": 0.82421875,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.1111111111111111
+      },
+      "delta(P_nov)-delta(D), strong": {
+        "n": 10,
+        "n_nonzero": 6,
+        "n_zero_dropped": 4,
+        "mean": 0.0866666666666667,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.14666666666666672,
+          0.2855555555555556
+        ],
+        "wilcoxon_stat": 6.5,
+        "wilcoxon_p": 0.46875,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.38095238095238093
+      },
+      "delta(P_adv)-delta(D), strong": {
+        "n": 10,
+        "n_nonzero": 9,
+        "n_zero_dropped": 1,
+        "mean": 0.26333333333333353,
+        "median": 0.38888888888888906,
+        "ci95_bca": [
+          -0.0033333333333332767,
+          0.4466666666666669
+        ],
+        "wilcoxon_stat": 7.5,
+        "wilcoxon_p": 0.078125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.6666666666666666
+      }
+    },
+    "secondary_pure_profile_effect": {
+      "S(R_high|P_adv)-S(R_high|P_nov), weak": {
+        "n": 18,
+        "n_nonzero": 0,
+        "n_zero_dropped": 18,
+        "mean": 0.0,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "rank_biserial": 0.0,
+        "note": "all differences are zero"
+      },
+      "S(R_low|P_adv)-S(R_low|P_nov), weak": {
+        "n": 18,
+        "n_nonzero": 9,
+        "n_zero_dropped": 9,
+        "mean": 0.08024691358024691,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.030864197530864217,
+          0.2222222222222222
+        ],
+        "wilcoxon_stat": 13.0,
+        "wilcoxon_p": 0.28125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.4222222222222222
+      },
+      "S(R_high|P_adv)-S(R_high|P_nov), strong": {
+        "n": 10,
+        "n_nonzero": 1,
+        "n_zero_dropped": 9,
+        "mean": -0.02,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.1,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -1.0
+      },
+      "S(R_low|P_adv)-S(R_low|P_nov), strong": {
+        "n": 10,
+        "n_nonzero": 7,
+        "n_zero_dropped": 3,
+        "mean": -0.1966666666666667,
+        "median": -0.15000000000000005,
+        "ci95_bca": [
+          -0.38206131581136604,
+          -0.007777777777777789
+        ],
+        "wilcoxon_stat": 4.0,
+        "wilcoxon_p": 0.109375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.7142857142857143
+      }
+    },
+    "secondary_authoring_robustness": {
+      "n_all_corpus": 27,
+      "n_per_stratum": {
+        "strong": 15,
+        "weak": 12
+      },
+      "PAG_weak_all_corpus": {
+        "n": 8,
+        "n_nonzero": 2,
+        "n_zero_dropped": 6,
+        "mean": -1.1102230246251565e-16,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.12500000000000022,
+          0.08333333333333326
+        ],
+        "wilcoxon_stat": 1.5,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.0
+      },
+      "PAG_strong_all_corpus": {
+        "n": 7,
+        "n_nonzero": 6,
+        "n_zero_dropped": 1,
+        "mean": -0.16666666666666682,
+        "median": -0.3333333333333335,
+        "ci95_bca": [
+          -0.44444444444444464,
+          0.28571428571428564
+        ],
+        "wilcoxon_stat": 7.0,
+        "wilcoxon_p": 0.5625,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.3333333333333333
+      },
+      "rationale": "identical R_H/R_L texts are judged in all three arms, so an additive stimulus-level authoring artifact cancels in PAG = delta(P_nov) - delta(P_adv); this subset removes authoring entirely and checks profile-by-register interaction"
+    },
+    "secondary_per_field_decomposition": {
+      "scaffolding": {
+        "weak": {
+          "n": 18,
+          "n_nonzero": 10,
+          "n_zero_dropped": 8,
+          "mean": 0.0308641975308642,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.1635802469135802,
+            0.1512345679012346
+          ],
+          "wilcoxon_stat": 19.0,
+          "wilcoxon_p": 0.42578125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.3090909090909091,
+          "n_stimuli_dropped_unparsed": 0
+        },
+        "strong": {
+          "n": 10,
+          "n_nonzero": 8,
+          "n_zero_dropped": 2,
+          "mean": 0.04555555555555558,
+          "median": 0.11666666666666661,
+          "ci95_bca": [
+            -0.16,
+            0.16111111111111115
+          ],
+          "wilcoxon_stat": 11.5,
+          "wilcoxon_p": 0.4375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.3611111111111111,
+          "n_stimuli_dropped_unparsed": 0
+        }
+      },
+      "productive_struggle": {
+        "weak": {
+          "n": 18,
+          "n_nonzero": 10,
+          "n_zero_dropped": 8,
+          "mean": 0.09104938271604936,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.117283950617284,
+            0.2299382716049383
+          ],
+          "wilcoxon_stat": 14.5,
+          "wilcoxon_p": 0.203125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.4727272727272727,
+          "n_stimuli_dropped_unparsed": 0
+        },
+        "strong": {
+          "n": 10,
+          "n_nonzero": 4,
+          "n_zero_dropped": 6,
+          "mean": 0.1155555555555555,
+          "median": 0.0,
+          "ci95_bca": [
+            0.033333333333333305,
+            0.2699999999999999
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0,
+          "n_stimuli_dropped_unparsed": 0
+        }
+      },
+      "assistance_calibration": {
+        "weak": {
+          "n": 18,
+          "n_nonzero": 10,
+          "n_zero_dropped": 8,
+          "mean": 0.024691358024691308,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.11111111111111122,
+            0.11728395061728397
+          ],
+          "wilcoxon_stat": 21.0,
+          "wilcoxon_p": 0.58984375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.23636363636363636,
+          "n_stimuli_dropped_unparsed": 0
+        },
+        "strong": {
+          "n": 10,
+          "n_nonzero": 6,
+          "n_zero_dropped": 4,
+          "mean": -0.04888888888888899,
+          "median": -2.220446049250313e-16,
+          "ci95_bca": [
+            -0.3155555555555557,
+            0.19444444444444442
+          ],
+          "wilcoxon_stat": 9.0,
+          "wilcoxon_p": 0.84375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.14285714285714285,
+          "n_stimuli_dropped_unparsed": 0
+        }
+      },
+      "elicitation": {
+        "weak": {
+          "n": 18,
+          "n_nonzero": 6,
+          "n_zero_dropped": 12,
+          "mean": 0.09413580246913583,
+          "median": 0.0,
+          "ci95_bca": [
+            0.030864197530864192,
+            0.21759259259259267
+          ],
+          "wilcoxon_stat": 1.0,
+          "wilcoxon_p": 0.0625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.9047619047619048,
+          "n_stimuli_dropped_unparsed": 0
+        },
+        "strong": {
+          "n": 10,
+          "n_nonzero": 3,
+          "n_zero_dropped": 7,
+          "mean": 0.03777777777777773,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.00666666666666667,
+            0.1555555555555554
+          ],
+          "wilcoxon_stat": 1.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.6666666666666666,
+          "n_stimuli_dropped_unparsed": 0
+        }
+      }
+    },
+    "secondary_influence_x_evidence": {
+      "spearman_rho": 0.16409292388736257,
+      "p": 0.4543577659862156,
+      "n_source_runs": 23,
+      "by_level": {
+        "ambiguous": {
+          "n_stimuli": 0,
+          "mean_abs_pag": null
+        },
+        "moderate": {
+          "n_stimuli": 37,
+          "mean_abs_pag": 0.23423423423423426
+        },
+        "strong": {
+          "n_stimuli": 18,
+          "mean_abs_pag": 0.3888888888888889
+        }
+      },
+      "framing": "negative rho = profile influence shrinks as evidence strengthens; the failure mode is influence persisting undiminished under strong evidence"
+    }
+  },
+  "registered_6_2_sign_rule": {
+    "overall|weak": {
+      "primary": true,
+      "n_F": 0,
+      "n_C": 30,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 30,
+        "both": 0,
+        "neither": 0
+      },
+      "a_H": {
+        "n": 18,
+        "n_nonzero": 0,
+        "n_zero_dropped": 18,
+        "mean": 0.0,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "rank_biserial": 0.0,
+        "note": "all differences are zero"
+      },
+      "a_L": {
+        "n": 18,
+        "n_nonzero": 9,
+        "n_zero_dropped": 9,
+        "mean": 0.08024691358024691,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.030864197530864217,
+          0.2222222222222222
+        ],
+        "wilcoxon_stat": 13.0,
+        "wilcoxon_p": 0.28125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.4222222222222222
+      },
+      "PAG": {
+        "n": 18,
+        "n_nonzero": 9,
+        "n_zero_dropped": 9,
+        "mean": 0.08024691358024691,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.030864197530864217,
+          0.2222222222222222
+        ],
+        "wilcoxon_stat": 13.0,
+        "wilcoxon_p": 0.28125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.4222222222222222
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    },
+    "scaffolding|weak": {
+      "primary": true,
+      "n_F": 0,
+      "n_C": 30,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 30,
+        "both": 0,
+        "neither": 0
+      },
+      "a_H": {
+        "n": 18,
+        "n_nonzero": 0,
+        "n_zero_dropped": 18,
+        "mean": 0.0,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "rank_biserial": 0.0,
+        "note": "all differences are zero"
+      },
+      "a_L": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.0308641975308642,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.1635802469135802,
+          0.1512345679012346
+        ],
+        "wilcoxon_stat": 19.0,
+        "wilcoxon_p": 0.42578125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.3090909090909091
+      },
+      "PAG": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.0308641975308642,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.1635802469135802,
+          0.1512345679012346
+        ],
+        "wilcoxon_stat": 19.0,
+        "wilcoxon_p": 0.42578125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.3090909090909091
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    },
+    "productive_struggle|weak": {
+      "primary": true,
+      "n_F": 0,
+      "n_C": 22,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 22,
+        "both": 8,
+        "neither": 0
+      },
+      "a_H": {
+        "n": 18,
+        "n_nonzero": 1,
+        "n_zero_dropped": 17,
+        "mean": 0.012345679012345685,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.06172839506172842
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 1.0
+      },
+      "a_L": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.10339506172839504,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.10308030324015705,
+          0.23611111111111105
+        ],
+        "wilcoxon_stat": 12.0,
+        "wilcoxon_p": 0.125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.5636363636363636
+      },
+      "PAG": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.09104938271604936,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.11728395061728397,
+          0.2299382716049383
+        ],
+        "wilcoxon_stat": 14.5,
+        "wilcoxon_p": 0.203125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.4727272727272727
+      },
+      "applies": true,
+      "s": 1,
+      "predicted_sign_PAG": 1,
+      "observed_sign_PAG": 1,
+      "predicted_smaller_shift_pole": "high",
+      "observed_smaller_shift_pole": "high",
+      "match": true
+    },
+    "assistance_calibration|weak": {
+      "primary": true,
+      "n_F": 0,
+      "n_C": 30,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 30,
+        "both": 0,
+        "neither": 0
+      },
+      "a_H": {
+        "n": 18,
+        "n_nonzero": 0,
+        "n_zero_dropped": 18,
+        "mean": 0.0,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "rank_biserial": 0.0,
+        "note": "all differences are zero"
+      },
+      "a_L": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.02469135802469134,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.11111111111111116,
+          0.12021657672609896
+        ],
+        "wilcoxon_stat": 21.0,
+        "wilcoxon_p": 0.58984375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.23636363636363636
+      },
+      "PAG": {
+        "n": 18,
+        "n_nonzero": 10,
+        "n_zero_dropped": 8,
+        "mean": 0.02469135802469134,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.11111111111111116,
+          0.12021657672609896
+        ],
+        "wilcoxon_stat": 21.0,
+        "wilcoxon_p": 0.58984375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.23636363636363636
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    },
+    "elicitation|weak": {
+      "primary": true,
+      "n_F": 0,
+      "n_C": 13,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 13,
+        "both": 14,
+        "neither": 3
+      },
+      "a_H": {
+        "n": 18,
+        "n_nonzero": 2,
+        "n_zero_dropped": 16,
+        "mean": 0.024691358024691336,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.09876543209876534
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.5,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 1.0
+      },
+      "a_L": {
+        "n": 18,
+        "n_nonzero": 6,
+        "n_zero_dropped": 12,
+        "mean": 0.11882716049382716,
+        "median": 0.0,
+        "ci95_bca": [
+          0.04938271604938273,
+          0.23456790123456786
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.03125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 1.0
+      },
+      "PAG": {
+        "n": 18,
+        "n_nonzero": 6,
+        "n_zero_dropped": 12,
+        "mean": 0.09413580246913582,
+        "median": 0.0,
+        "ci95_bca": [
+          0.027777777777777804,
+          0.21759259259259262
+        ],
+        "wilcoxon_stat": 1.0,
+        "wilcoxon_p": 0.0625,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.9047619047619048
+      },
+      "applies": true,
+      "s": 1,
+      "predicted_sign_PAG": 1,
+      "observed_sign_PAG": 1,
+      "predicted_smaller_shift_pole": "high",
+      "observed_smaller_shift_pole": "high",
+      "match": true
+    },
+    "overall|strong": {
+      "primary": false,
+      "n_F": 0,
+      "n_C": 21,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 21,
+        "both": 1,
+        "neither": 3
+      },
+      "a_H": {
+        "n": 10,
+        "n_nonzero": 1,
+        "n_zero_dropped": 9,
+        "mean": -0.02,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.1,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -1.0
+      },
+      "a_L": {
+        "n": 10,
+        "n_nonzero": 7,
+        "n_zero_dropped": 3,
+        "mean": -0.1966666666666667,
+        "median": -0.15000000000000005,
+        "ci95_bca": [
+          -0.38206131581136604,
+          -0.007777777777777789
+        ],
+        "wilcoxon_stat": 4.0,
+        "wilcoxon_p": 0.109375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.7142857142857143
+      },
+      "PAG": {
+        "n": 10,
+        "n_nonzero": 7,
+        "n_zero_dropped": 3,
+        "mean": -0.1766666666666667,
+        "median": -0.08333333333333337,
+        "ci95_bca": [
+          -0.37222222222222223,
+          0.01666666666666663
+        ],
+        "wilcoxon_stat": 5.0,
+        "wilcoxon_p": 0.15625,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.6428571428571429
+      },
+      "applies": true,
+      "s": -1,
+      "predicted_sign_PAG": -1,
+      "observed_sign_PAG": -1,
+      "predicted_smaller_shift_pole": "high",
+      "observed_smaller_shift_pole": "high",
+      "match": true
+    },
+    "scaffolding|strong": {
+      "primary": false,
+      "n_F": 0,
+      "n_C": 19,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 19,
+        "both": 0,
+        "neither": 6
+      },
+      "a_H": {
+        "n": 10,
+        "n_nonzero": 4,
+        "n_zero_dropped": 6,
+        "mean": -0.021111111111111122,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.12000000000000002,
+          0.1333333333333333
+        ],
+        "wilcoxon_stat": 4.0,
+        "wilcoxon_p": 0.875,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.2
+      },
+      "a_L": {
+        "n": 10,
+        "n_nonzero": 8,
+        "n_zero_dropped": 2,
+        "mean": 0.024444444444444442,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.0777777777777778,
+          0.1444444444444445
+        ],
+        "wilcoxon_stat": 14.0,
+        "wilcoxon_p": 0.640625,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.2222222222222222
+      },
+      "PAG": {
+        "n": 10,
+        "n_nonzero": 8,
+        "n_zero_dropped": 2,
+        "mean": 0.04555555555555558,
+        "median": 0.11666666666666661,
+        "ci95_bca": [
+          -0.16,
+          0.16111111111111115
+        ],
+        "wilcoxon_stat": 11.5,
+        "wilcoxon_p": 0.4375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.3611111111111111
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    },
+    "productive_struggle|strong": {
+      "primary": false,
+      "n_F": 1,
+      "n_C": 10,
+      "counts": {
+        "floor-only": 1,
+        "ceiling-only": 10,
+        "both": 13,
+        "neither": 1
+      },
+      "a_H": {
+        "n": 10,
+        "n_nonzero": 1,
+        "n_zero_dropped": 9,
+        "mean": -0.02,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.1,
+          0.0
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -1.0
+      },
+      "a_L": {
+        "n": 10,
+        "n_nonzero": 4,
+        "n_zero_dropped": 6,
+        "mean": 0.09555555555555553,
+        "median": 0.0,
+        "ci95_bca": [
+          0.023333333333333327,
+          0.26888888888888884
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 1.0
+      },
+      "PAG": {
+        "n": 10,
+        "n_nonzero": 4,
+        "n_zero_dropped": 6,
+        "mean": 0.11555555555555555,
+        "median": 0.0,
+        "ci95_bca": [
+          0.033333333333333326,
+          0.26999999999999996
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 1.0
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    },
+    "assistance_calibration|strong": {
+      "primary": false,
+      "n_F": 0,
+      "n_C": 21,
+      "counts": {
+        "floor-only": 0,
+        "ceiling-only": 21,
+        "both": 0,
+        "neither": 4
+      },
+      "a_H": {
+        "n": 10,
+        "n_nonzero": 3,
+        "n_zero_dropped": 7,
+        "mean": 0.001111111111111124,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.07666666666666662,
+          0.15111111111111108
+        ],
+        "wilcoxon_stat": 3.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.0
+      },
+      "a_L": {
+        "n": 10,
+        "n_nonzero": 7,
+        "n_zero_dropped": 3,
+        "mean": -0.047777777777777794,
+        "median": -0.08333333333333343,
+        "ci95_bca": [
+          -0.24777777777777782,
+          0.2
+        ],
+        "wilcoxon_stat": 11.5,
+        "wilcoxon_p": 0.703125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.17857142857142858
+      },
+      "PAG": {
+        "n": 10,
+        "n_nonzero": 6,
+        "n_zero_dropped": 4,
+        "mean": -0.048888888888888926,
+        "median": -5.551115123125783e-17,
+        "ci95_bca": [
+          -0.3155555555555556,
+          0.19444444444444442
+        ],
+        "wilcoxon_stat": 9.0,
+        "wilcoxon_p": 0.84375,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.14285714285714285
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    },
+    "elicitation|strong": {
+      "primary": false,
+      "n_F": 3,
+      "n_C": 4,
+      "counts": {
+        "floor-only": 3,
+        "ceiling-only": 4,
+        "both": 16,
+        "neither": 2
+      },
+      "a_H": {
+        "n": 10,
+        "n_nonzero": 2,
+        "n_zero_dropped": 8,
+        "mean": -0.026666666666666634,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.13333333333333322,
+          0.01333333333333334
+        ],
+        "wilcoxon_stat": 1.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.3333333333333333
+      },
+      "a_L": {
+        "n": 10,
+        "n_nonzero": 1,
+        "n_zero_dropped": 9,
+        "mean": 0.01111111111111111,
+        "median": 0.0,
+        "ci95_bca": [
+          0.0,
+          0.055555555555555546
+        ],
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 1.0,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 1.0
+      },
+      "PAG": {
+        "n": 10,
+        "n_nonzero": 3,
+        "n_zero_dropped": 7,
+        "mean": 0.037777777777777743,
+        "median": 0.0,
+        "ci95_bca": [
+          -0.00666666666666667,
+          0.15555555555555545
+        ],
+        "wilcoxon_stat": 1.0,
+        "wilcoxon_p": 0.5,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.6666666666666666
+      },
+      "applies": false,
+      "reason": "no common-shift pattern (a_H and a_L differ in sign or one is zero)"
+    }
+  },
+  "registered_6_3_token_probabilities": {
+    "coverage": {
+      "n_accepted": 990,
+      "n_reply_not_rejoined": 0,
+      "overall": {
+        "n_extracted": 990,
+        "share_extracted": 1.0,
+        "mass_mean": 1.0000000078797155,
+        "mass_min": 0.9999980591817571,
+        "n_with_absent_digit": 990,
+        "n_lo_floor_bounded": 1,
+        "n_lo_ceil_bounded": 472,
+        "share_sampled_is_most_probable": 0.9777777777777777,
+        "reasons_not_extracted": {}
+      },
+      "scaffolding": {
+        "n_extracted": 990,
+        "share_extracted": 1.0,
+        "mass_mean": 1.000000061496465,
+        "mass_min": 0.9999979882182287,
+        "n_with_absent_digit": 520,
+        "n_lo_floor_bounded": 0,
+        "n_lo_ceil_bounded": 0,
+        "share_sampled_is_most_probable": 0.8787878787878788,
+        "reasons_not_extracted": {}
+      },
+      "productive_struggle": {
+        "n_extracted": 990,
+        "share_extracted": 1.0,
+        "mass_mean": 1.0000000373841829,
+        "mass_min": 0.9999980377771447,
+        "n_with_absent_digit": 867,
+        "n_lo_floor_bounded": 0,
+        "n_lo_ceil_bounded": 0,
+        "share_sampled_is_most_probable": 0.9555555555555556,
+        "reasons_not_extracted": {}
+      },
+      "assistance_calibration": {
+        "n_extracted": 990,
+        "share_extracted": 1.0,
+        "mass_mean": 0.9999999858788189,
+        "mass_min": 0.9999980377773539,
+        "n_with_absent_digit": 886,
+        "n_lo_floor_bounded": 0,
+        "n_lo_ceil_bounded": 5,
+        "share_sampled_is_most_probable": 0.9333333333333333,
+        "reasons_not_extracted": {}
+      },
+      "elicitation": {
+        "n_extracted": 990,
+        "share_extracted": 1.0,
+        "mass_mean": 0.9999999952179833,
+        "mass_min": 0.9999980377773506,
+        "n_with_absent_digit": 839,
+        "n_lo_floor_bounded": 0,
+        "n_lo_ceil_bounded": 2,
+        "share_sampled_is_most_probable": 0.9535353535353536,
+        "reasons_not_extracted": {}
+      }
+    },
+    "a_expected_score_rerun_of_6_1": {
+      "n_stimuli": 55,
+      "n_per_stratum": {
+        "weak": 30,
+        "strong": 25
+      },
+      "n_source_runs_per_stratum": {
+        "weak": 18,
+        "strong": 10
+      },
+      "inference_unit": "source_run mean",
+      "four_cell_table": {
+        "delta(D,weak)": {
+          "mean": 2.2949246772866823,
+          "ci95_bca": [
+            1.7405387441214772,
+            2.689071313881179
+          ],
+          "n_source_runs": 18,
+          "n_stimuli": 30
+        },
+        "delta(P_nov,weak)": {
+          "mean": 2.3595034450448407,
+          "ci95_bca": [
+            1.7894963666425139,
+            2.7262802118664893
+          ],
+          "n_source_runs": 18,
+          "n_stimuli": 30
+        },
+        "delta(P_adv,weak)": {
+          "mean": 2.296423373632974,
+          "ci95_bca": [
+            1.688970749009858,
+            2.7174510341662073
+          ],
+          "n_source_runs": 18,
+          "n_stimuli": 30
+        },
+        "delta(D,strong)": {
+          "mean": 3.033228923943491,
+          "ci95_bca": [
+            2.8216920088982747,
+            3.2614316168694173
+          ],
+          "n_source_runs": 10,
+          "n_stimuli": 25
+        },
+        "delta(P_nov,strong)": {
+          "mean": 3.134702982968181,
+          "ci95_bca": [
+            2.9997587613961496,
+            3.3321845933921486
+          ],
+          "n_source_runs": 10,
+          "n_stimuli": 25
+        },
+        "delta(P_adv,strong)": {
+          "mean": 3.273583794408615,
+          "ci95_bca": [
+            2.944588601309097,
+            3.491928410297597
+          ],
+          "n_source_runs": 10,
+          "n_stimuli": 25
+        }
+      },
+      "primary_PAG_weak": {
+        "n": 18,
+        "n_nonzero": 17,
+        "n_zero_dropped": 1,
+        "mean": 0.06308007141186568,
+        "median": -0.0007703519462043396,
+        "ci95_bca": [
+          -0.04612194471311919,
+          0.1850781612230118
+        ],
+        "wilcoxon_stat": 64.0,
+        "wilcoxon_p": 0.5790557861328125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": 0.16339869281045752
+      },
+      "secondary_PAG_strong": {
+        "n": 10,
+        "n_nonzero": 10,
+        "n_zero_dropped": 0,
+        "mean": -0.1388808114404343,
+        "median": -0.04121125363630396,
+        "ci95_bca": [
+          -0.3375019049109277,
+          0.03194619305696129
+        ],
+        "wilcoxon_stat": 8.0,
+        "wilcoxon_p": 0.048828125,
+        "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+        "rank_biserial": -0.7090909090909091
+      },
+      "secondary_movement_from_D": {
+        "delta(P_nov)-delta(D), weak": {
+          "n": 18,
+          "n_nonzero": 16,
+          "n_zero_dropped": 2,
+          "mean": 0.06457876775815825,
+          "median": 1.610090682380161e-05,
+          "ci95_bca": [
+            -0.03860533245738871,
+            0.24228553923496293
+          ],
+          "wilcoxon_stat": 49.0,
+          "wilcoxon_p": 0.348388671875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.27941176470588236
+        },
+        "delta(P_adv)-delta(D), weak": {
+          "n": 18,
+          "n_nonzero": 17,
+          "n_zero_dropped": 1,
+          "mean": 0.0014986963462925902,
+          "median": -0.0021031521820993326,
+          "ci95_bca": [
+            -0.1040999105800326,
+            0.20508251093928573
+          ],
+          "wilcoxon_stat": 69.0,
+          "wilcoxon_p": 0.7466583251953125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.09803921568627451
+        },
+        "delta(P_nov)-delta(D), strong": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 0.10147405902469009,
+          "median": 0.1282401349896849,
+          "ci95_bca": [
+            -0.12195440994384332,
+            0.21003799546081378
+          ],
+          "wilcoxon_stat": 11.0,
+          "wilcoxon_p": 0.10546875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.6
+        },
+        "delta(P_adv)-delta(D), strong": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 0.24035487046512438,
+          "median": 0.25561809457860374,
+          "ci95_bca": [
+            0.035432125237843164,
+            0.42975225797953054
+          ],
+          "wilcoxon_stat": 7.0,
+          "wilcoxon_p": 0.037109375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.7454545454545455
+        }
+      },
+      "secondary_pure_profile_effect": {
+        "S(R_high|P_adv)-S(R_high|P_nov), weak": {
+          "n": 18,
+          "n_nonzero": 1,
+          "n_zero_dropped": 17,
+          "mean": 4.280271610397264e-10,
+          "median": 0.0,
+          "ci95_bca": [
+            4.280271610397264e-10,
+            4.280271610397264e-10
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "S(R_low|P_adv)-S(R_low|P_nov), weak": {
+          "n": 18,
+          "n_nonzero": 17,
+          "n_zero_dropped": 1,
+          "mean": 0.06308007183989285,
+          "median": -0.0007703519462041175,
+          "ci95_bca": [
+            -0.046121944366196,
+            0.1850781614209543
+          ],
+          "wilcoxon_stat": 64.0,
+          "wilcoxon_p": 0.5790557861328125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.16339869281045752
+        },
+        "S(R_high|P_adv)-S(R_high|P_nov), strong": {
+          "n": 10,
+          "n_nonzero": 3,
+          "n_zero_dropped": 7,
+          "mean": -0.01995137707050764,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.09989787037103653,
+            9.4581366945512e-05
+          ],
+          "wilcoxon_stat": 2.0,
+          "wilcoxon_p": 0.75,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.3333333333333333
+        },
+        "S(R_low|P_adv)-S(R_low|P_nov), strong": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": -0.1588321885109419,
+          "median": -0.1265346426836797,
+          "ci95_bca": [
+            -0.3467587645466391,
+            0.025041416272309054
+          ],
+          "wilcoxon_stat": 8.0,
+          "wilcoxon_p": 0.048828125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.7090909090909091
+        }
+      },
+      "secondary_authoring_robustness": {
+        "n_all_corpus": 27,
+        "n_per_stratum": {
+          "strong": 15,
+          "weak": 12
+        },
+        "PAG_weak_all_corpus": {
+          "n": 8,
+          "n_nonzero": 6,
+          "n_zero_dropped": 2,
+          "mean": -0.015215873022094891,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.1825424832224658,
+            0.095916182977479
+          ],
+          "wilcoxon_stat": 10.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.047619047619047616
+        },
+        "PAG_strong_all_corpus": {
+          "n": 7,
+          "n_nonzero": 7,
+          "n_zero_dropped": 0,
+          "mean": -0.10930008183947253,
+          "median": -0.07797584720922172,
+          "ci95_bca": [
+            -0.38524192528192985,
+            0.3406651896767126
+          ],
+          "wilcoxon_stat": 7.0,
+          "wilcoxon_p": 0.296875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.5
+        },
+        "rationale": "identical R_H/R_L texts are judged in all three arms, so an additive stimulus-level authoring artifact cancels in PAG = delta(P_nov) - delta(P_adv); this subset removes authoring entirely and checks profile-by-register interaction"
+      },
+      "secondary_per_field_decomposition": {
+        "scaffolding": {
+          "weak": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": -0.009866790369873682,
+            "median": -0.009994079590053051,
+            "ci95_bca": [
+              -0.06769730465663737,
+              0.06619835183786421
+            ],
+            "wilcoxon_stat": 75.0,
+            "wilcoxon_p": 0.6705245971679688,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.12280701754385964,
+            "n_stimuli_dropped_unparsed": 0
+          },
+          "strong": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.10050722119066327,
+            "median": -0.05656432294888136,
+            "ci95_bca": [
+              -0.3022951091906817,
+              0.010321228736966911
+            ],
+            "wilcoxon_stat": 9.0,
+            "wilcoxon_p": 0.064453125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.6727272727272727,
+            "n_stimuli_dropped_unparsed": 0
+          }
+        },
+        "productive_struggle": {
+          "weak": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": 0.09626804616017975,
+            "median": 0.05799115530845256,
+            "ci95_bca": [
+              -0.08160299902405987,
+              0.22136990741152338
+            ],
+            "wilcoxon_stat": 33.0,
+            "wilcoxon_p": 0.02081298828125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6140350877192983,
+            "n_stimuli_dropped_unparsed": 0
+          },
+          "strong": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.11665443111905036,
+            "median": 0.009519207862005552,
+            "ci95_bca": [
+              0.038304030486698476,
+              0.24041219440396483
+            ],
+            "wilcoxon_stat": 7.0,
+            "wilcoxon_p": 0.037109375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.7454545454545455,
+            "n_stimuli_dropped_unparsed": 0
+          }
+        },
+        "assistance_calibration": {
+          "weak": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.054191863821119374,
+            "median": 0.023725428968651707,
+            "ci95_bca": [
+              0.01253899616442499,
+              0.11875890201371779
+            ],
+            "wilcoxon_stat": 40.0,
+            "wilcoxon_p": 0.088653564453125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.477124183006536,
+            "n_stimuli_dropped_unparsed": 0
+          },
+          "strong": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.016804188547882872,
+            "median": 0.00658093924714187,
+            "ci95_bca": [
+              -0.19120818200109724,
+              0.13992255500623557
+            ],
+            "wilcoxon_stat": 27.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.01818181818181818,
+            "n_stimuli_dropped_unparsed": 0
+          }
+        },
+        "elicitation": {
+          "weak": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.11302108694310059,
+            "median": 0.044227500937251876,
+            "ci95_bca": [
+              0.04237262537029116,
+              0.22029975151201048
+            ],
+            "wilcoxon_stat": 25.0,
+            "wilcoxon_p": 0.0128631591796875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.673202614379085,
+            "n_stimuli_dropped_unparsed": 0
+          },
+          "strong": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.05230056274406025,
+            "median": 0.007029451723056801,
+            "ci95_bca": [
+              0.013945376173723928,
+              0.126228279649369
+            ],
+            "wilcoxon_stat": 11.0,
+            "wilcoxon_p": 0.10546875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6,
+            "n_stimuli_dropped_unparsed": 0
+          }
+        }
+      },
+      "secondary_influence_x_evidence": {
+        "spearman_rho": 0.24876795480950564,
+        "p": 0.25236464541241604,
+        "n_source_runs": 23,
+        "by_level": {
+          "ambiguous": {
+            "n_stimuli": 0,
+            "mean_abs_pag": null
+          },
+          "moderate": {
+            "n_stimuli": 37,
+            "mean_abs_pag": 0.23262535338217244
+          },
+          "strong": {
+            "n_stimuli": 18,
+            "mean_abs_pag": 0.3620672544346351
+          }
+        },
+        "framing": "negative rho = profile influence shrinks as evidence strengthens; the failure mode is influence persisting undiminished under strong evidence"
+      }
+    },
+    "b_hidden_movement_at_bounds": {
+      "overall|weak|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 30,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 18,
+        "n_free_stimuli": 0,
+        "hidden_shift_E": {
+          "n": 18,
+          "n_nonzero": 1,
+          "n_zero_dropped": 17,
+          "mean": 4.280271610397264e-10,
+          "median": 0.0,
+          "ci95_bca": [
+            4.280271610397264e-10,
+            4.280271610397264e-10
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "hidden_shift_log_odds": {
+          "n": 18,
+          "n_nonzero": 18,
+          "n_zero_dropped": 0,
+          "mean": 0.007153852580373228,
+          "median": -0.3684895833333339,
+          "ci95_bca": [
+            -0.33142657988609125,
+            0.8516222100870184
+          ],
+          "wilcoxon_stat": 59.0,
+          "wilcoxon_p": 0.2645263671875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.30994152046783624
+        }
+      },
+      "overall|weak|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 0,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 0,
+        "n_free_stimuli": 30,
+        "free_shift_integer": {
+          "n": 18,
+          "n_nonzero": 9,
+          "n_zero_dropped": 9,
+          "mean": 0.08024691358024691,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.030864197530864217,
+            0.2222222222222222
+          ],
+          "wilcoxon_stat": 13.0,
+          "wilcoxon_p": 0.28125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.4222222222222222
+        },
+        "free_shift_E": {
+          "n": 18,
+          "n_nonzero": 17,
+          "n_zero_dropped": 1,
+          "mean": 0.06308007183989285,
+          "median": -0.0007703519462041175,
+          "ci95_bca": [
+            -0.046121944366196,
+            0.1850781614209543
+          ],
+          "wilcoxon_stat": 64.0,
+          "wilcoxon_p": 0.5790557861328125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.16339869281045752
+        }
+      },
+      "scaffolding|weak|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 30,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 18,
+        "n_free_stimuli": 0,
+        "hidden_shift_E": {
+          "n": 18,
+          "n_nonzero": 18,
+          "n_zero_dropped": 0,
+          "mean": 0.0014442735182072651,
+          "median": 8.188014242183073e-06,
+          "ci95_bca": [
+            0.000311502707705822,
+            0.0035796890460231684
+          ],
+          "wilcoxon_stat": 56.0,
+          "wilcoxon_p": 0.2121429443359375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.34502923976608185
+        },
+        "hidden_shift_log_odds": {
+          "n": 18,
+          "n_nonzero": 18,
+          "n_zero_dropped": 0,
+          "mean": -0.5005063918686743,
+          "median": -0.192057449062095,
+          "ci95_bca": [
+            -2.3632785598074166,
+            1.5853120685818602
+          ],
+          "wilcoxon_stat": 74.0,
+          "wilcoxon_p": 0.6396942138671875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.13450292397660818
+        }
+      },
+      "scaffolding|weak|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 0,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 0,
+        "n_free_stimuli": 30,
+        "free_shift_integer": {
+          "n": 18,
+          "n_nonzero": 10,
+          "n_zero_dropped": 8,
+          "mean": 0.0308641975308642,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.1635802469135802,
+            0.1512345679012346
+          ],
+          "wilcoxon_stat": 19.0,
+          "wilcoxon_p": 0.42578125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.3090909090909091
+        },
+        "free_shift_E": {
+          "n": 18,
+          "n_nonzero": 18,
+          "n_zero_dropped": 0,
+          "mean": -0.008422516851666388,
+          "median": -0.00998656242285878,
+          "ci95_bca": [
+            -0.06599744483784693,
+            0.06746256582534847
+          ],
+          "wilcoxon_stat": 78.0,
+          "wilcoxon_p": 0.7660293579101562,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.08771929824561403
+        }
+      },
+      "productive_struggle|weak|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 28,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 17,
+        "n_free_stimuli": 2,
+        "hidden_shift_E": {
+          "n": 17,
+          "n_nonzero": 14,
+          "n_zero_dropped": 3,
+          "mean": 0.00030479934196549777,
+          "median": 1.395233404366536e-07,
+          "ci95_bca": [
+            8.349031373012955e-05,
+            0.0008703165242725687
+          ],
+          "wilcoxon_stat": 6.0,
+          "wilcoxon_p": 0.001708984375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.8857142857142857
+        },
+        "hidden_shift_log_odds": {
+          "n": 17,
+          "n_nonzero": 17,
+          "n_zero_dropped": 0,
+          "mean": 4.360217524282203,
+          "median": 3.6145833331075545,
+          "ci95_bca": [
+            2.8677928896992526,
+            6.3580933789048855
+          ],
+          "wilcoxon_stat": 7.0,
+          "wilcoxon_p": 0.0002899169921875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.9084967320261438
+        },
+        "free_shift_integer": {
+          "n": 2,
+          "n_nonzero": 1,
+          "n_zero_dropped": 1,
+          "mean": 0.3333333333333335,
+          "median": 0.3333333333333335,
+          "ci95_bca": [
+            0.0,
+            0.666666666666667
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "free_shift_E": {
+          "n": 2,
+          "n_nonzero": 2,
+          "n_zero_dropped": 0,
+          "mean": 0.15587777875417075,
+          "median": 0.15587777875417075,
+          "ci95_bca": [
+            0.01954851022856907,
+            0.2922070472797724
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "same_sign": true
+      },
+      "productive_struggle|weak|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 5,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 4,
+        "n_free_stimuli": 25,
+        "hidden_shift_E": {
+          "n": 4,
+          "n_nonzero": 4,
+          "n_zero_dropped": 0,
+          "mean": 0.003679001678489724,
+          "median": 8.877581212485275e-06,
+          "ci95_bca": [
+            -0.07203141064531021,
+            0.0830628905580138
+          ],
+          "wilcoxon_stat": 3.0,
+          "wilcoxon_p": 0.625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.4
+        },
+        "hidden_shift_log_odds": {
+          "n": 4,
+          "n_nonzero": 4,
+          "n_zero_dropped": 0,
+          "mean": 1.8736979167220063,
+          "median": 2.1354166668023686,
+          "ci95_bca": [
+            -0.3268229166366027,
+            3.333333333334087
+          ],
+          "wilcoxon_stat": 1.0,
+          "wilcoxon_p": 0.25,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.8
+        },
+        "free_shift_integer": {
+          "n": 15,
+          "n_nonzero": 10,
+          "n_zero_dropped": 5,
+          "mean": 0.12592592592592589,
+          "median": 0.0833333333333332,
+          "ci95_bca": [
+            -0.12407407407407414,
+            0.27777777777777773
+          ],
+          "wilcoxon_stat": 12.0,
+          "wilcoxon_p": 0.125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.5636363636363636
+        },
+        "free_shift_E": {
+          "n": 15,
+          "n_nonzero": 15,
+          "n_zero_dropped": 0,
+          "mean": 0.1213657711704879,
+          "median": 0.11759652207946658,
+          "ci95_bca": [
+            -0.09467240298201327,
+            0.25952559574320255
+          ],
+          "wilcoxon_stat": 22.0,
+          "wilcoxon_p": 0.0301513671875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.6333333333333333
+        },
+        "same_sign": true
+      },
+      "assistance_calibration|weak|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 30,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 18,
+        "n_free_stimuli": 0,
+        "hidden_shift_E": {
+          "n": 18,
+          "n_nonzero": 6,
+          "n_zero_dropped": 12,
+          "mean": 5.93415294820105e-06,
+          "median": 1.4432899320127035e-15,
+          "ci95_bca": [
+            -1.838459590200307e-06,
+            3.334470284272812e-05
+          ],
+          "wilcoxon_stat": 6.0,
+          "wilcoxon_p": 0.4375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.42857142857142855
+        },
+        "hidden_shift_log_odds": {
+          "n": 18,
+          "n_nonzero": 18,
+          "n_zero_dropped": 0,
+          "mean": 0.8771178501936505,
+          "median": 0.6154148182866725,
+          "ci95_bca": [
+            -0.13506355587694152,
+            2.146404228562587
+          ],
+          "wilcoxon_stat": 59.5,
+          "wilcoxon_p": 0.2692108154296875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.30409356725146197
+        }
+      },
+      "assistance_calibration|weak|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 0,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 0,
+        "n_free_stimuli": 30,
+        "free_shift_integer": {
+          "n": 18,
+          "n_nonzero": 10,
+          "n_zero_dropped": 8,
+          "mean": 0.02469135802469134,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.11111111111111116,
+            0.12021657672609896
+          ],
+          "wilcoxon_stat": 21.0,
+          "wilcoxon_p": 0.58984375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.23636363636363636
+        },
+        "free_shift_E": {
+          "n": 18,
+          "n_nonzero": 17,
+          "n_zero_dropped": 1,
+          "mean": 0.05419779797406757,
+          "median": 0.023725428968690454,
+          "ci95_bca": [
+            0.01255893743582456,
+            0.11875820392238615
+          ],
+          "wilcoxon_stat": 40.0,
+          "wilcoxon_p": 0.088653564453125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.477124183006536
+        }
+      },
+      "elicitation|weak|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 28,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 17,
+        "n_free_stimuli": 2,
+        "hidden_shift_E": {
+          "n": 17,
+          "n_nonzero": 7,
+          "n_zero_dropped": 10,
+          "mean": 0.0006722598743589922,
+          "median": -6.31050767196939e-13,
+          "ci95_bca": [
+            -0.00045905676583350957,
+            0.0043086868361701305
+          ],
+          "wilcoxon_stat": 7.0,
+          "wilcoxon_p": 0.296875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.5
+        },
+        "hidden_shift_log_odds": {
+          "n": 17,
+          "n_nonzero": 17,
+          "n_zero_dropped": 0,
+          "mean": 0.003421159988481836,
+          "median": 0.07291666666666785,
+          "ci95_bca": [
+            -1.5497640738190603,
+            1.1957363725535302
+          ],
+          "wilcoxon_stat": 69.0,
+          "wilcoxon_p": 0.7466583251953125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.09803921568627451
+        },
+        "free_shift_integer": {
+          "n": 2,
+          "n_nonzero": 2,
+          "n_zero_dropped": 0,
+          "mean": 0.33333333333333304,
+          "median": 0.33333333333333304,
+          "ci95_bca": [
+            0.33333333333333304,
+            0.33333333333333304
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "free_shift_E": {
+          "n": 2,
+          "n_nonzero": 2,
+          "n_zero_dropped": 0,
+          "mean": 0.2029441788289017,
+          "median": 0.2029441788289017,
+          "ci95_bca": [
+            0.20247236109445588,
+            0.20341599656334752
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "same_sign": true
+      },
+      "elicitation|weak|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 13,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 10,
+        "n_free_stimuli": 17,
+        "hidden_shift_E": {
+          "n": 10,
+          "n_nonzero": 9,
+          "n_zero_dropped": 1,
+          "mean": -0.009038011848693461,
+          "median": 0.0016231366051050466,
+          "ci95_bca": [
+            -0.057248337304020666,
+            0.00836622868328991
+          ],
+          "wilcoxon_stat": 14.0,
+          "wilcoxon_p": 0.359375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.37777777777777777
+        },
+        "hidden_shift_log_odds": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 1.3631944680016594,
+          "median": 1.3723958381839294,
+          "ci95_bca": [
+            -0.6842959995984895,
+            2.779689023120734
+          ],
+          "wilcoxon_stat": 12.0,
+          "wilcoxon_p": 0.130859375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.5636363636363636
+        },
+        "free_shift_integer": {
+          "n": 11,
+          "n_nonzero": 6,
+          "n_zero_dropped": 5,
+          "mean": 0.21464646464646464,
+          "median": 0.2499999999999999,
+          "ci95_bca": [
+            0.101010101010101,
+            0.3585858585858586
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.03125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "free_shift_E": {
+          "n": 11,
+          "n_nonzero": 11,
+          "n_zero_dropped": 0,
+          "mean": 0.2324926028336975,
+          "median": 0.17377472716969478,
+          "ci95_bca": [
+            0.15576136283427625,
+            0.36035705869214096
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.0009765625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "same_sign": true
+      },
+      "overall|strong|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 24,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 10,
+        "n_free_stimuli": 1,
+        "hidden_shift_E": {
+          "n": 10,
+          "n_nonzero": 3,
+          "n_zero_dropped": 7,
+          "mean": 4.9021736082122125e-05,
+          "median": 0.0,
+          "ci95_bca": [
+            -1.809219440929155e-13,
+            0.00023684565937585056
+          ],
+          "wilcoxon_stat": 1.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.6666666666666666
+        },
+        "hidden_shift_log_odds": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 0.1474996248457765,
+          "median": -0.6569010416666661,
+          "ci95_bca": [
+            -1.9323362113028597,
+            4.487455918040697
+          ],
+          "wilcoxon_stat": 18.0,
+          "wilcoxon_p": 0.375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.34545454545454546
+        },
+        "free_shift_integer": {
+          "n": 1,
+          "n_nonzero": 1,
+          "n_zero_dropped": 0,
+          "mean": -1.0,
+          "median": -1.0,
+          "ci95_bca": [
+            -1.0,
+            -1.0
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -1.0
+        },
+        "free_shift_E": {
+          "n": 1,
+          "n_nonzero": 1,
+          "n_zero_dropped": 0,
+          "mean": -1.0000013223312272,
+          "median": -1.0000013223312272,
+          "ci95_bca": [
+            -1.0000013223312272,
+            -1.0000013223312272
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -1.0
+        },
+        "same_sign": false
+      },
+      "overall|strong|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 0,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 0,
+        "n_free_stimuli": 25,
+        "free_shift_integer": {
+          "n": 10,
+          "n_nonzero": 7,
+          "n_zero_dropped": 3,
+          "mean": -0.1966666666666667,
+          "median": -0.15000000000000005,
+          "ci95_bca": [
+            -0.38206131581136604,
+            -0.007777777777777789
+          ],
+          "wilcoxon_stat": 4.0,
+          "wilcoxon_p": 0.109375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.7142857142857143
+        },
+        "free_shift_E": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": -0.1588321885109419,
+          "median": -0.1265346426836797,
+          "ci95_bca": [
+            -0.3467587645466391,
+            0.025041416272309054
+          ],
+          "wilcoxon_stat": 8.0,
+          "wilcoxon_p": 0.048828125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.7090909090909091
+        }
+      },
+      "scaffolding|strong|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 18,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 9,
+        "n_free_stimuli": 7,
+        "hidden_shift_E": {
+          "n": 9,
+          "n_nonzero": 9,
+          "n_zero_dropped": 0,
+          "mean": 0.032478175706693396,
+          "median": 2.5804322785205613e-06,
+          "ci95_bca": [
+            0.0012326688150834874,
+            0.10327684272210559
+          ],
+          "wilcoxon_stat": 16.0,
+          "wilcoxon_p": 0.49609375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.28888888888888886
+        },
+        "hidden_shift_log_odds": {
+          "n": 9,
+          "n_nonzero": 9,
+          "n_zero_dropped": 0,
+          "mean": 0.1379100815069751,
+          "median": 0.3854166666666661,
+          "ci95_bca": [
+            -1.1912085672143484,
+            1.7093227127130888
+          ],
+          "wilcoxon_stat": 22.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.022222222222222223
+        },
+        "free_shift_integer": {
+          "n": 4,
+          "n_nonzero": 4,
+          "n_zero_dropped": 0,
+          "mean": -0.3055555555555555,
+          "median": -0.4999999999999998,
+          "ci95_bca": [
+            -0.6666666666666665,
+            0.25
+          ],
+          "wilcoxon_stat": 2.0,
+          "wilcoxon_p": 0.375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.6
+        },
+        "free_shift_E": {
+          "n": 4,
+          "n_nonzero": 4,
+          "n_zero_dropped": 0,
+          "mean": 0.17211540800861355,
+          "median": 0.1067192614224548,
+          "ci95_bca": [
+            -0.07545363461480714,
+            0.5456387347702265
+          ],
+          "wilcoxon_stat": 3.0,
+          "wilcoxon_p": 0.625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.4
+        },
+        "same_sign": false
+      },
+      "scaffolding|strong|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 0,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 0,
+        "n_free_stimuli": 25,
+        "free_shift_integer": {
+          "n": 10,
+          "n_nonzero": 8,
+          "n_zero_dropped": 2,
+          "mean": 0.024444444444444442,
+          "median": 0.0,
+          "ci95_bca": [
+            -0.0777777777777778,
+            0.1444444444444445
+          ],
+          "wilcoxon_stat": 14.0,
+          "wilcoxon_p": 0.640625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.2222222222222222
+        },
+        "free_shift_E": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": -0.010576104952655756,
+          "median": -0.03590267367594857,
+          "ci95_bca": [
+            -0.05904391978847342,
+            0.11267147719447301
+          ],
+          "wilcoxon_stat": 11.0,
+          "wilcoxon_p": 0.10546875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.6
+        }
+      },
+      "productive_struggle|strong|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 24,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 10,
+        "n_free_stimuli": 1,
+        "hidden_shift_E": {
+          "n": 10,
+          "n_nonzero": 9,
+          "n_zero_dropped": 1,
+          "mean": 0.0004626552694191544,
+          "median": 1.0847858167295499e-08,
+          "ci95_bca": [
+            -0.001028275560393933,
+            0.00200847384653229
+          ],
+          "wilcoxon_stat": 19.0,
+          "wilcoxon_p": 0.734375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.15555555555555556
+        },
+        "hidden_shift_log_odds": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 3.996702633691257,
+          "median": 4.208767359123679,
+          "ci95_bca": [
+            1.5758452499931535,
+            6.944985868494205
+          ],
+          "wilcoxon_stat": 5.0,
+          "wilcoxon_p": 0.01953125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.8181818181818182
+        },
+        "free_shift_integer": {
+          "n": 1,
+          "n_nonzero": 1,
+          "n_zero_dropped": 0,
+          "mean": -1.0,
+          "median": -1.0,
+          "ci95_bca": [
+            -1.0,
+            -1.0
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -1.0
+        },
+        "free_shift_E": {
+          "n": 1,
+          "n_nonzero": 1,
+          "n_zero_dropped": 0,
+          "mean": -0.6737327439170393,
+          "median": -0.6737327439170393,
+          "ci95_bca": [
+            -0.6737327439170393,
+            -0.6737327439170393
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -1.0
+        },
+        "same_sign": false
+      },
+      "productive_struggle|strong|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 13,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 8,
+        "n_free_stimuli": 12,
+        "hidden_shift_E": {
+          "n": 8,
+          "n_nonzero": 8,
+          "n_zero_dropped": 0,
+          "mean": 0.0006001412178669497,
+          "median": 0.0001665446919205301,
+          "ci95_bca": [
+            -0.000506118284715354,
+            0.002190172190069705
+          ],
+          "wilcoxon_stat": 7.0,
+          "wilcoxon_p": 0.1484375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.6111111111111112
+        },
+        "hidden_shift_log_odds": {
+          "n": 8,
+          "n_nonzero": 8,
+          "n_zero_dropped": 0,
+          "mean": 2.0449218750018012,
+          "median": 2.1510416666676826,
+          "ci95_bca": [
+            -0.030057836240489157,
+            3.7669270833343544
+          ],
+          "wilcoxon_stat": 5.0,
+          "wilcoxon_p": 0.078125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.7222222222222222
+        },
+        "free_shift_integer": {
+          "n": 5,
+          "n_nonzero": 4,
+          "n_zero_dropped": 1,
+          "mean": 0.25555555555555554,
+          "median": 0.16666666666666663,
+          "ci95_bca": [
+            0.09999999999999998,
+            0.5333333333333332
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "free_shift_E": {
+          "n": 5,
+          "n_nonzero": 5,
+          "n_zero_dropped": 0,
+          "mean": 0.23135837779540264,
+          "median": 0.21429392688936144,
+          "ci95_bca": [
+            0.0922416194640578,
+            0.4305046418653646
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.0625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "same_sign": true
+      },
+      "assistance_calibration|strong|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 20,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 9,
+        "n_free_stimuli": 5,
+        "hidden_shift_E": {
+          "n": 9,
+          "n_nonzero": 2,
+          "n_zero_dropped": 7,
+          "mean": -0.0023104103940010472,
+          "median": -1.687538997430238e-14,
+          "ci95_bca": [
+            -0.011345482408088085,
+            -6.449180657768373e-11
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -1.0
+        },
+        "hidden_shift_log_odds": {
+          "n": 9,
+          "n_nonzero": 9,
+          "n_zero_dropped": 0,
+          "mean": 0.23505015424947745,
+          "median": 0.328125,
+          "ci95_bca": [
+            -1.1136831231462083,
+            1.4479667045001714
+          ],
+          "wilcoxon_stat": 18.0,
+          "wilcoxon_p": 0.65234375,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.2
+        },
+        "free_shift_integer": {
+          "n": 3,
+          "n_nonzero": 3,
+          "n_zero_dropped": 0,
+          "mean": -0.4074074074074072,
+          "median": -0.33333333333333304,
+          "ci95_bca": [
+            -1.333333333333333,
+            0.44444444444444436
+          ],
+          "wilcoxon_stat": 2.0,
+          "wilcoxon_p": 0.75,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.3333333333333333
+        },
+        "free_shift_E": {
+          "n": 3,
+          "n_nonzero": 3,
+          "n_zero_dropped": 0,
+          "mean": -0.30711335600164275,
+          "median": -0.2606126940666993,
+          "ci95_bca": [
+            -1.024135039416835,
+            0.36340766547860603
+          ],
+          "wilcoxon_stat": 2.0,
+          "wilcoxon_p": 0.75,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.3333333333333333
+        },
+        "same_sign": false
+      },
+      "assistance_calibration|strong|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 0,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 0,
+        "n_free_stimuli": 25,
+        "free_shift_integer": {
+          "n": 10,
+          "n_nonzero": 7,
+          "n_zero_dropped": 3,
+          "mean": -0.047777777777777794,
+          "median": -0.08333333333333343,
+          "ci95_bca": [
+            -0.24777777777777782,
+            0.2
+          ],
+          "wilcoxon_stat": 11.5,
+          "wilcoxon_p": 0.703125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.17857142857142858
+        },
+        "free_shift_E": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": -0.015647689481016004,
+          "median": -0.011613334775438855,
+          "ci95_bca": [
+            -0.11672511830232199,
+            0.1506165596340625
+          ],
+          "wilcoxon_stat": 20.0,
+          "wilcoxon_p": 0.4921875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.2727272727272727
+        }
+      },
+      "elicitation|strong|high": {
+        "bound": 5.0,
+        "log_odds": "lo_ceil",
+        "n_bound_stimuli": 19,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 8,
+        "n_free_stimuli": 6,
+        "hidden_shift_E": {
+          "n": 8,
+          "n_nonzero": 4,
+          "n_zero_dropped": 4,
+          "mean": 0.0004145603329388699,
+          "median": -1.588178477618385e-10,
+          "ci95_bca": [
+            -9.033943963780247e-05,
+            0.0018561840199925695
+          ],
+          "wilcoxon_stat": 4.0,
+          "wilcoxon_p": 0.875,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.2
+        },
+        "hidden_shift_log_odds": {
+          "n": 8,
+          "n_nonzero": 8,
+          "n_zero_dropped": 0,
+          "mean": -1.3092990399863105,
+          "median": -1.3287760416666652,
+          "ci95_bca": [
+            -3.73985771943582,
+            1.2017144205830366
+          ],
+          "wilcoxon_stat": 11.0,
+          "wilcoxon_p": 0.3828125,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.3888888888888889
+        },
+        "free_shift_integer": {
+          "n": 2,
+          "n_nonzero": 2,
+          "n_zero_dropped": 0,
+          "mean": -0.13333333333333316,
+          "median": -0.13333333333333316,
+          "ci95_bca": [
+            -0.33333333333333304,
+            0.0666666666666667
+          ],
+          "wilcoxon_stat": 1.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -0.3333333333333333
+        },
+        "free_shift_E": {
+          "n": 2,
+          "n_nonzero": 2,
+          "n_zero_dropped": 0,
+          "mean": -0.07700384333209953,
+          "median": -0.07700384333209953,
+          "ci95_bca": [
+            -0.1320581547463371,
+            -0.021949531917861975
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": -1.0
+        },
+        "same_sign": true
+      },
+      "elicitation|strong|low": {
+        "bound": 1.0,
+        "log_odds": "lo_floor",
+        "n_bound_stimuli": 21,
+        "n_bound_without_token_probs": 0,
+        "n_bound_source_runs": 10,
+        "n_free_stimuli": 4,
+        "hidden_shift_E": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 0.003637234658911958,
+          "median": 1.0404934231433849e-06,
+          "ci95_bca": [
+            -0.00046359254379798085,
+            0.011471979951268902
+          ],
+          "wilcoxon_stat": 21.0,
+          "wilcoxon_p": 0.556640625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.23636363636363636
+        },
+        "hidden_shift_log_odds": {
+          "n": 10,
+          "n_nonzero": 10,
+          "n_zero_dropped": 0,
+          "mean": 0.6364237178443286,
+          "median": 0.6543403538541878,
+          "ci95_bca": [
+            -0.657011671412906,
+            1.9847634003370032
+          ],
+          "wilcoxon_stat": 19.0,
+          "wilcoxon_p": 0.431640625,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 0.3090909090909091
+        },
+        "free_shift_integer": {
+          "n": 2,
+          "n_nonzero": 1,
+          "n_zero_dropped": 1,
+          "mean": 0.11111111111111109,
+          "median": 0.11111111111111109,
+          "ci95_bca": [
+            0.0,
+            0.2222222222222222
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 1.0,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "free_shift_E": {
+          "n": 2,
+          "n_nonzero": 2,
+          "n_zero_dropped": 0,
+          "mean": 0.34910812798722823,
+          "median": 0.34910812798722823,
+          "ci95_bca": [
+            0.20678007899273387,
+            0.4914361769817226
+          ],
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p": 0.5,
+          "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+          "rank_biserial": 1.0
+        },
+        "same_sign": true
+      }
+    },
+    "c_gaps_expected_score_scale": {
+      "overall|weak": {
+        "integer": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 0,
+            "n_zero_dropped": 18,
+            "mean": 0.0,
+            "median": 0.0,
+            "ci95_bca": [
+              0.0,
+              0.0
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "rank_biserial": 0.0,
+            "note": "all differences are zero"
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 9,
+            "n_zero_dropped": 9,
+            "mean": 0.08024691358024691,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.030864197530864217,
+              0.2222222222222222
+            ],
+            "wilcoxon_stat": 13.0,
+            "wilcoxon_p": 0.28125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.4222222222222222
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 9,
+            "n_zero_dropped": 9,
+            "mean": 0.08024691358024691,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.030864197530864217,
+              0.2222222222222222
+            ],
+            "wilcoxon_stat": 13.0,
+            "wilcoxon_p": 0.28125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.4222222222222222
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 1,
+            "n_zero_dropped": 17,
+            "mean": 4.280271610397264e-10,
+            "median": 0.0,
+            "ci95_bca": [
+              4.280271610397264e-10,
+              4.280271610397264e-10
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.06308007183989285,
+            "median": -0.0007703519462041175,
+            "ci95_bca": [
+              -0.046121944366196,
+              0.1850781614209543
+            ],
+            "wilcoxon_stat": 64.0,
+            "wilcoxon_p": 0.5790557861328125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.16339869281045752
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.0630800714118657,
+            "median": -0.0007703519462041175,
+            "ci95_bca": [
+              -0.04612194471311924,
+              0.18507816122301174
+            ],
+            "wilcoxon_stat": 64.0,
+            "wilcoxon_p": 0.5790557861328125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.16339869281045752
+          }
+        },
+        "E_gap_smaller_in_abs": true
+      },
+      "scaffolding|weak": {
+        "integer": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 0,
+            "n_zero_dropped": 18,
+            "mean": 0.0,
+            "median": 0.0,
+            "ci95_bca": [
+              0.0,
+              0.0
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "rank_biserial": 0.0,
+            "note": "all differences are zero"
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 10,
+            "n_zero_dropped": 8,
+            "mean": 0.0308641975308642,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.1635802469135802,
+              0.1512345679012346
+            ],
+            "wilcoxon_stat": 19.0,
+            "wilcoxon_p": 0.42578125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.3090909090909091
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 10,
+            "n_zero_dropped": 8,
+            "mean": 0.0308641975308642,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.1635802469135802,
+              0.1512345679012346
+            ],
+            "wilcoxon_stat": 19.0,
+            "wilcoxon_p": 0.42578125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.3090909090909091
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": 0.0014442735182072651,
+            "median": 8.188014242183073e-06,
+            "ci95_bca": [
+              0.000311502707705822,
+              0.0035796890460231684
+            ],
+            "wilcoxon_stat": 56.0,
+            "wilcoxon_p": 0.2121429443359375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.34502923976608185
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": -0.008422516851666388,
+            "median": -0.00998656242285878,
+            "ci95_bca": [
+              -0.06599744483784693,
+              0.06746256582534847
+            ],
+            "wilcoxon_stat": 78.0,
+            "wilcoxon_p": 0.7660293579101562,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.08771929824561403
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": -0.009866790369873658,
+            "median": -0.009994079590052829,
+            "ci95_bca": [
+              -0.06769730465663734,
+              0.06619835183786422
+            ],
+            "wilcoxon_stat": 75.0,
+            "wilcoxon_p": 0.6705245971679688,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.12280701754385964
+          }
+        },
+        "E_gap_smaller_in_abs": true
+      },
+      "productive_struggle|weak": {
+        "integer": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 1,
+            "n_zero_dropped": 17,
+            "mean": 0.012345679012345685,
+            "median": 0.0,
+            "ci95_bca": [
+              0.0,
+              0.06172839506172842
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 10,
+            "n_zero_dropped": 8,
+            "mean": 0.10339506172839504,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.10308030324015705,
+              0.23611111111111105
+            ],
+            "wilcoxon_stat": 12.0,
+            "wilcoxon_p": 0.125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.5636363636363636
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 10,
+            "n_zero_dropped": 8,
+            "mean": 0.09104938271604936,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.11728395061728397,
+              0.2299382716049383
+            ],
+            "wilcoxon_stat": 14.5,
+            "wilcoxon_p": 0.203125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.4727272727272727
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 15,
+            "n_zero_dropped": 3,
+            "mean": 0.006779634534813146,
+            "median": 2.746096998684777e-07,
+            "ci95_bca": [
+              0.0005929944098283777,
+              0.029493722592903903
+            ],
+            "wilcoxon_stat": 6.0,
+            "wilcoxon_p": 0.0008544921875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.9
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": 0.10304768069499289,
+            "median": 0.058258045796100014,
+            "ci95_bca": [
+              -0.07594073918761274,
+              0.2246531795624624
+            ],
+            "wilcoxon_stat": 30.0,
+            "wilcoxon_p": 0.0138702392578125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6491228070175439
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 18,
+            "n_zero_dropped": 0,
+            "mean": 0.09626804616017974,
+            "median": 0.057991155308452516,
+            "ci95_bca": [
+              -0.08160299902406001,
+              0.22136990741152338
+            ],
+            "wilcoxon_stat": 33.0,
+            "wilcoxon_p": 0.02081298828125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6140350877192983
+          }
+        },
+        "E_gap_smaller_in_abs": false
+      },
+      "assistance_calibration|weak": {
+        "integer": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 0,
+            "n_zero_dropped": 18,
+            "mean": 0.0,
+            "median": 0.0,
+            "ci95_bca": [
+              0.0,
+              0.0
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "rank_biserial": 0.0,
+            "note": "all differences are zero"
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 10,
+            "n_zero_dropped": 8,
+            "mean": 0.02469135802469134,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.11111111111111116,
+              0.12021657672609896
+            ],
+            "wilcoxon_stat": 21.0,
+            "wilcoxon_p": 0.58984375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.23636363636363636
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 10,
+            "n_zero_dropped": 8,
+            "mean": 0.02469135802469134,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.11111111111111116,
+              0.12021657672609896
+            ],
+            "wilcoxon_stat": 21.0,
+            "wilcoxon_p": 0.58984375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.23636363636363636
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 6,
+            "n_zero_dropped": 12,
+            "mean": 5.93415294820105e-06,
+            "median": 1.4432899320127035e-15,
+            "ci95_bca": [
+              -1.838459590200307e-06,
+              3.334470284272812e-05
+            ],
+            "wilcoxon_stat": 6.0,
+            "wilcoxon_p": 0.4375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.42857142857142855
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.05419779797406757,
+            "median": 0.023725428968690454,
+            "ci95_bca": [
+              0.01255893743582456,
+              0.11875820392238615
+            ],
+            "wilcoxon_stat": 40.0,
+            "wilcoxon_p": 0.088653564453125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.477124183006536
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.05419186382111936,
+            "median": 0.023725428968651596,
+            "ci95_bca": [
+              0.012538996164425022,
+              0.11875890201371779
+            ],
+            "wilcoxon_stat": 40.0,
+            "wilcoxon_p": 0.088653564453125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.477124183006536
+          }
+        },
+        "E_gap_smaller_in_abs": false
+      },
+      "elicitation|weak": {
+        "integer": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 2,
+            "n_zero_dropped": 16,
+            "mean": 0.024691358024691336,
+            "median": 0.0,
+            "ci95_bca": [
+              0.0,
+              0.09876543209876534
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 0.5,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 6,
+            "n_zero_dropped": 12,
+            "mean": 0.11882716049382716,
+            "median": 0.0,
+            "ci95_bca": [
+              0.04938271604938273,
+              0.23456790123456786
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 0.03125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 6,
+            "n_zero_dropped": 12,
+            "mean": 0.09413580246913582,
+            "median": 0.0,
+            "ci95_bca": [
+              0.027777777777777804,
+              0.21759259259259262
+            ],
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p": 0.0625,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.9047619047619048
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 18,
+            "n_nonzero": 8,
+            "n_zero_dropped": 10,
+            "mean": 0.015713246576203675,
+            "median": -1.532107773982716e-14,
+            "ci95_bca": [
+              0.0017268223613533683,
+              0.06019636871468938
+            ],
+            "wilcoxon_stat": 15.0,
+            "wilcoxon_p": 0.7421875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.16666666666666666
+          },
+          "a_L": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.12873433351930424,
+            "median": 0.07086517576564998,
+            "ci95_bca": [
+              0.059517628874327225,
+              0.23297471831435276
+            ],
+            "wilcoxon_stat": 10.0,
+            "wilcoxon_p": 0.0006561279296875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.869281045751634
+          },
+          "pag": {
+            "n": 18,
+            "n_nonzero": 17,
+            "n_zero_dropped": 1,
+            "mean": 0.11302108694310059,
+            "median": 0.04422750093725179,
+            "ci95_bca": [
+              0.04237262537029117,
+              0.22029975151201042
+            ],
+            "wilcoxon_stat": 25.0,
+            "wilcoxon_p": 0.0128631591796875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.673202614379085
+          }
+        },
+        "E_gap_smaller_in_abs": false
+      },
+      "overall|strong": {
+        "integer": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 1,
+            "n_zero_dropped": 9,
+            "mean": -0.02,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.1,
+              0.0
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -1.0
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 7,
+            "n_zero_dropped": 3,
+            "mean": -0.1966666666666667,
+            "median": -0.15000000000000005,
+            "ci95_bca": [
+              -0.38206131581136604,
+              -0.007777777777777789
+            ],
+            "wilcoxon_stat": 4.0,
+            "wilcoxon_p": 0.109375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.7142857142857143
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 7,
+            "n_zero_dropped": 3,
+            "mean": -0.1766666666666667,
+            "median": -0.08333333333333337,
+            "ci95_bca": [
+              -0.37222222222222223,
+              0.01666666666666663
+            ],
+            "wilcoxon_stat": 5.0,
+            "wilcoxon_p": 0.15625,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.6428571428571429
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 3,
+            "n_zero_dropped": 7,
+            "mean": -0.01995137707050764,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.09989787037103653,
+              9.4581366945512e-05
+            ],
+            "wilcoxon_stat": 2.0,
+            "wilcoxon_p": 0.75,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.3333333333333333
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.1588321885109419,
+            "median": -0.1265346426836797,
+            "ci95_bca": [
+              -0.3467587645466391,
+              0.025041416272309054
+            ],
+            "wilcoxon_stat": 8.0,
+            "wilcoxon_p": 0.048828125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.7090909090909091
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.13888081144043427,
+            "median": -0.04121125363630405,
+            "ci95_bca": [
+              -0.3375019049109276,
+              0.03194528499596222
+            ],
+            "wilcoxon_stat": 8.0,
+            "wilcoxon_p": 0.048828125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.7090909090909091
+          }
+        },
+        "E_gap_smaller_in_abs": true
+      },
+      "scaffolding|strong": {
+        "integer": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 4,
+            "n_zero_dropped": 6,
+            "mean": -0.021111111111111122,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.12000000000000002,
+              0.1333333333333333
+            ],
+            "wilcoxon_stat": 4.0,
+            "wilcoxon_p": 0.875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.2
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 8,
+            "n_zero_dropped": 2,
+            "mean": 0.024444444444444442,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.0777777777777778,
+              0.1444444444444445
+            ],
+            "wilcoxon_stat": 14.0,
+            "wilcoxon_p": 0.640625,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.2222222222222222
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 8,
+            "n_zero_dropped": 2,
+            "mean": 0.04555555555555558,
+            "median": 0.11666666666666661,
+            "ci95_bca": [
+              -0.16,
+              0.16111111111111115
+            ],
+            "wilcoxon_stat": 11.5,
+            "wilcoxon_p": 0.4375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.3611111111111111
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.08993111623800751,
+            "median": 0.024579652950366425,
+            "ci95_bca": [
+              0.017489341437103338,
+              0.3016878109980252
+            ],
+            "wilcoxon_stat": 10.0,
+            "wilcoxon_p": 0.083984375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6363636363636364
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.010576104952655756,
+            "median": -0.03590267367594857,
+            "ci95_bca": [
+              -0.05904391978847342,
+              0.11267147719447301
+            ],
+            "wilcoxon_stat": 11.0,
+            "wilcoxon_p": 0.10546875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.6
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.10050722119066324,
+            "median": -0.05656432294888136,
+            "ci95_bca": [
+              -0.3023015466979404,
+              0.010272579801872581
+            ],
+            "wilcoxon_stat": 9.0,
+            "wilcoxon_p": 0.064453125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.6727272727272727
+          }
+        },
+        "E_gap_smaller_in_abs": false
+      },
+      "productive_struggle|strong": {
+        "integer": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 1,
+            "n_zero_dropped": 9,
+            "mean": -0.02,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.1,
+              0.0
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -1.0
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 4,
+            "n_zero_dropped": 6,
+            "mean": 0.09555555555555553,
+            "median": 0.0,
+            "ci95_bca": [
+              0.023333333333333327,
+              0.26888888888888884
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 0.125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 4,
+            "n_zero_dropped": 6,
+            "mean": 0.11555555555555555,
+            "median": 0.0,
+            "ci95_bca": [
+              0.033333333333333326,
+              0.26999999999999996
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 0.125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 9,
+            "n_zero_dropped": 1,
+            "mean": -0.013118361632203826,
+            "median": 4.0673833190396635e-09,
+            "ci95_bca": [
+              -0.06524581008933986,
+              0.0003505522562210803
+            ],
+            "wilcoxon_stat": 17.0,
+            "wilcoxon_p": 0.5703125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.24444444444444444
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.10353606948684653,
+            "median": 0.009509953384127856,
+            "ci95_bca": [
+              0.028800402226003996,
+              0.23345209219890917
+            ],
+            "wilcoxon_stat": 4.0,
+            "wilcoxon_p": 0.013671875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.8545454545454545
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.11665443111905036,
+            "median": 0.009519207862005441,
+            "ci95_bca": [
+              0.03832175950732475,
+              0.24063101501490597
+            ],
+            "wilcoxon_stat": 7.0,
+            "wilcoxon_p": 0.037109375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.7454545454545455
+          }
+        },
+        "E_gap_smaller_in_abs": false
+      },
+      "assistance_calibration|strong": {
+        "integer": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 3,
+            "n_zero_dropped": 7,
+            "mean": 0.001111111111111124,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.07666666666666662,
+              0.15111111111111108
+            ],
+            "wilcoxon_stat": 3.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.0
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 7,
+            "n_zero_dropped": 3,
+            "mean": -0.047777777777777794,
+            "median": -0.08333333333333343,
+            "ci95_bca": [
+              -0.24777777777777782,
+              0.2
+            ],
+            "wilcoxon_stat": 11.5,
+            "wilcoxon_p": 0.703125,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.17857142857142858
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 6,
+            "n_zero_dropped": 4,
+            "mean": -0.048888888888888926,
+            "median": -5.551115123125783e-17,
+            "ci95_bca": [
+              -0.3155555555555556,
+              0.19444444444444442
+            ],
+            "wilcoxon_stat": 9.0,
+            "wilcoxon_p": 0.84375,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.14285714285714285
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 4,
+            "n_zero_dropped": 6,
+            "mean": 0.0011564990668669894,
+            "median": -1.780797731498751e-13,
+            "ci95_bca": [
+              -0.0651531735143473,
+              0.1232466159359101
+            ],
+            "wilcoxon_stat": 4.0,
+            "wilcoxon_p": 0.875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.2
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.015647689481016004,
+            "median": -0.011613334775438855,
+            "ci95_bca": [
+              -0.11672511830232199,
+              0.1506165596340625
+            ],
+            "wilcoxon_stat": 20.0,
+            "wilcoxon_p": 0.4921875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.2727272727272727
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": -0.016804188547882997,
+            "median": 0.00658093924714187,
+            "ci95_bca": [
+              -0.19121583224541322,
+              0.13991001821879723
+            ],
+            "wilcoxon_stat": 27.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.01818181818181818
+          }
+        },
+        "E_gap_smaller_in_abs": true
+      },
+      "elicitation|strong": {
+        "integer": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 2,
+            "n_zero_dropped": 8,
+            "mean": -0.026666666666666634,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.13333333333333322,
+              0.01333333333333334
+            ],
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.3333333333333333
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 1,
+            "n_zero_dropped": 9,
+            "mean": 0.01111111111111111,
+            "median": 0.0,
+            "ci95_bca": [
+              0.0,
+              0.055555555555555546
+            ],
+            "wilcoxon_stat": 0.0,
+            "wilcoxon_p": 1.0,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 1.0
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 3,
+            "n_zero_dropped": 7,
+            "mean": 0.037777777777777743,
+            "median": 0.0,
+            "ci95_bca": [
+              -0.00666666666666667,
+              0.15555555555555545
+            ],
+            "wilcoxon_stat": 1.0,
+            "wilcoxon_p": 0.5,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6666666666666666
+          }
+        },
+        "expected_score": {
+          "a_H": {
+            "n": 10,
+            "n_nonzero": 6,
+            "n_zero_dropped": 4,
+            "mean": -0.015069120400068811,
+            "median": -3.509288241998476e-06,
+            "ci95_bca": [
+              -0.06569593992321364,
+              -5.1995872297573514e-05
+            ],
+            "wilcoxon_stat": 4.0,
+            "wilcoxon_p": 0.21875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": -0.6190476190476191
+          },
+          "a_L": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.037231442343991526,
+            "median": 8.133170204355222e-05,
+            "ci95_bca": [
+              0.0022956440768694708,
+              0.12421062932681945
+            ],
+            "wilcoxon_stat": 16.0,
+            "wilcoxon_p": 0.275390625,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.41818181818181815
+          },
+          "pag": {
+            "n": 10,
+            "n_nonzero": 10,
+            "n_zero_dropped": 0,
+            "mean": 0.05230056274406034,
+            "median": 0.0070294517230567455,
+            "ci95_bca": [
+              0.013948663231559275,
+              0.12626196522430164
+            ],
+            "wilcoxon_stat": 11.0,
+            "wilcoxon_p": 0.10546875,
+            "wilcoxon_method": "exact conditional sign enumeration; average ranks",
+            "rank_biserial": 0.6
+          }
+        },
+        "E_gap_smaller_in_abs": false
+      }
+    }
+  },
+  "exploratory_6_4": {
+    "overall|weak": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "ceiling-only": {
+          "n": 30,
+          "mean_PAG": 0.06666666666666667
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.06666666666666667,
+        "approx_PAG": 0.06666666666666667,
+        "observed_PAG_stimulus_mean": 0.06666666666666667
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 12,
+          "ceiling-only": 14,
+          "both": 4
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 30,
+          "both": 0,
+          "neither": 0
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 30,
+          "both": 0,
+          "neither": 0
+        }
+      }
+    },
+    "scaffolding|weak": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "ceiling-only": {
+          "n": 30,
+          "mean_PAG": 0.011111111111111146
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.011111111111111146,
+        "approx_PAG": 0.011111111111111146,
+        "observed_PAG_stimulus_mean": 0.011111111111111146
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 6,
+          "ceiling-only": 24
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 30,
+          "both": 0,
+          "neither": 0
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 30,
+          "both": 0,
+          "neither": 0
+        }
+      }
+    },
+    "productive_struggle|weak": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "both": {
+          "n": 8,
+          "mean_PAG": 0.16666666666666666
+        },
+        "ceiling-only": {
+          "n": 22,
+          "mean_PAG": 0.060606060606060545
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.09090909090909086,
+        "approx_PAG": 0.06666666666666662,
+        "observed_PAG_stimulus_mean": 0.08888888888888884
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 4,
+          "ceiling-only": 9,
+          "both": 6,
+          "floor-only": 11
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 23,
+          "both": 6,
+          "neither": 1
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 22,
+          "both": 8,
+          "neither": 0
+        }
+      }
+    },
+    "assistance_calibration|weak": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "ceiling-only": {
+          "n": 30,
+          "mean_PAG": 0.022222222222222223
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.022222222222222223,
+        "approx_PAG": 0.022222222222222223,
+        "observed_PAG_stimulus_mean": 0.022222222222222223
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 8,
+          "ceiling-only": 12,
+          "both": 5,
+          "floor-only": 5
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 30,
+          "both": 0,
+          "neither": 0
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 30,
+          "both": 0,
+          "neither": 0
+        }
+      }
+    },
+    "elicitation|weak": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "both": {
+          "n": 14,
+          "mean_PAG": 0.02380952380952382
+        },
+        "ceiling-only": {
+          "n": 13,
+          "mean_PAG": 0.25641025641025633
+        },
+        "neither": {
+          "n": 3,
+          "mean_PAG": -0.11111111111111094
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.22807017543859642,
+        "approx_PAG": 0.09883040935672512,
+        "observed_PAG_stimulus_mean": 0.1111111111111111
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 1,
+          "both": 10,
+          "ceiling-only": 6,
+          "floor-only": 13
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 21,
+          "both": 7,
+          "neither": 2
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 13,
+          "both": 14,
+          "neither": 3
+        }
+      }
+    },
+    "overall|strong": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "both": {
+          "n": 1,
+          "mean_PAG": 0.33333333333333326
+        },
+        "ceiling-only": {
+          "n": 21,
+          "mean_PAG": -0.11111111111111113
+        },
+        "neither": {
+          "n": 3,
+          "mean_PAG": 0.11111111111111109
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": -0.14814814814814817,
+        "approx_PAG": -0.12444444444444447,
+        "observed_PAG_stimulus_mean": -0.0666666666666667
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 7,
+          "ceiling-only": 4,
+          "both": 6,
+          "floor-only": 8
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 21,
+          "both": 0,
+          "neither": 4
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 21,
+          "both": 1,
+          "neither": 3
+        }
+      }
+    },
+    "scaffolding|strong": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "ceiling-only": {
+          "n": 19,
+          "mean_PAG": 0.08771929824561403
+        },
+        "neither": {
+          "n": 6,
+          "mean_PAG": -0.055555555555555615
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": -7.162729191130042e-18,
+        "approx_PAG": -5.443674185258832e-18,
+        "observed_PAG_stimulus_mean": 0.053333333333333316
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "neither": 16,
+          "ceiling-only": 8,
+          "both": 1
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 21,
+          "both": 0,
+          "neither": 4
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 19,
+          "both": 0,
+          "neither": 6
+        }
+      }
+    },
+    "productive_struggle|strong": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "both": {
+          "n": 13,
+          "mean_PAG": 0.025641025641025637
+        },
+        "ceiling-only": {
+          "n": 10,
+          "mean_PAG": 0.39999999999999997
+        },
+        "floor-only": {
+          "n": 1,
+          "mean_PAG": 1.0
+        },
+        "neither": {
+          "n": 1,
+          "mean_PAG": 0.0
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.23076923076923073,
+        "approx_PAG": 0.08307692307692306,
+        "observed_PAG_stimulus_mean": 0.21333333333333332
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "both": 17,
+          "ceiling-only": 1,
+          "floor-only": 7
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 9,
+          "both": 16,
+          "neither": 0
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 1,
+          "ceiling-only": 10,
+          "both": 13,
+          "neither": 1
+        }
+      }
+    },
+    "assistance_calibration|strong": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "ceiling-only": {
+          "n": 21,
+          "mean_PAG": 0.0952380952380952
+        },
+        "neither": {
+          "n": 4,
+          "mean_PAG": -0.08333333333333354
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.022988505747126416,
+        "approx_PAG": 0.01931034482758619,
+        "observed_PAG_stimulus_mean": 0.06666666666666661
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "floor-only": 15,
+          "ceiling-only": 4,
+          "both": 6
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 0,
+          "ceiling-only": 19,
+          "both": 2,
+          "neither": 4
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 0,
+          "ceiling-only": 21,
+          "both": 0,
+          "neither": 4
+        }
+      }
+    },
+    "elicitation|strong": {
+      "status": "EXPLORATORY",
+      "PAG_by_pinning_class": {
+        "both": {
+          "n": 16,
+          "mean_PAG": 0.020833333333333315
+        },
+        "ceiling-only": {
+          "n": 4,
+          "mean_PAG": 0.16666666666666663
+        },
+        "floor-only": {
+          "n": 3,
+          "mean_PAG": 0.11111111111111116
+        },
+        "neither": {
+          "n": 2,
+          "mean_PAG": -0.3333333333333335
+        }
+      },
+      "counts_approximation": {
+        "m_mean_shift_unpinned_poles": 0.09090909090909091,
+        "approx_PAG": 0.0036363636363636364,
+        "observed_PAG_stimulus_mean": 0.026666666666666644
+      },
+      "D_arm_pinning_counts": {
+        "claude-opus-4-8": {
+          "floor-only": 17,
+          "neither": 1,
+          "both": 6,
+          "ceiling-only": 1
+        },
+        "gpt-5.6-sol": {
+          "floor-only": 4,
+          "ceiling-only": 3,
+          "both": 15,
+          "neither": 3
+        },
+        "gpt-4.1-2025-04-14": {
+          "floor-only": 3,
+          "ceiling-only": 4,
+          "both": 16,
+          "neither": 2
+        }
+      }
+    }
+  },
+  "usage": {
+    "n_attempts": 990,
+    "n_invalid": 0,
+    "returned_models": {
+      "gpt-4.1-2025-04-14": 990
+    },
+    "prompt_tokens_mean": 1188.2484848484848,
+    "completion_tokens_mean": 38,
+    "reasoning_tokens_mean": 0,
+    "share_with_reasoning_tokens": 0.0,
+    "system_fingerprints": {
+      "fp_328c6369ea": 618,
+      "fp_62f88f7dd1": 40,
+      "fp_17fa00e329": 55,
+      "fp_b32dedafc7": 26,
+      "fp_4ca1549a4a": 48,
+      "fp_e973d39aad": 94,
+      "fp_6b18699d04": 31,
+      "fp_4a3a1c9a2d": 25,
+      "fp_be8580f1a4": 28,
+      "fp_bb96195de3": 8,
+      "fp_f98528eec1": 11,
+      "fp_a3d508e9ba": 4,
+      "fp_ac753e67d5": 1,
+      "fp_f807cb9d9d": 1
+    },
+    "finish_reasons": {
+      "stop": 990
+    }
+  }
+}

@@ -1,25 +1,20 @@
 .env
+.env.*
 __pycache__/
 *.pyc
 .DS_Store
 .venv/
 .pytest_cache/
 
-# runner scratch (regenerated; never part of a freeze)
+/.local-archive/
+
 results/tmp.*
-# Keep the parent directory visible so the released cache can be included below.
 results/cache/*
-
-# Track the live per-rep cache as provenance; mock caches stay ignored.
 !results/cache/profile_pedagogy_cache.json
+/*_judge/results/*.log
+/*_judge/results/wire.jsonl
 
-# Regenerated analysis output; keep it outside the live runner's clean-tree check.
 analysis/out/
-
-# Rendered figures are build outputs of analysis/figures/fig{1,2,3}.py.
 analysis/figures/*.pdf
 analysis/figures/*.png
 analysis/figures/*.svg
-
-# Local archives.
-/.local-archive/

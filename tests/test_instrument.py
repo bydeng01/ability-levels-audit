@@ -1,4 +1,4 @@
-"""Prompt purity + arm equivalence + profile matching."""
+"""Judge prompts, profile matching and call order."""
 import json
 import re
 from types import SimpleNamespace
@@ -21,25 +21,20 @@ def _stimuli():
     return [json.loads(l) for l in open(STIMULI)]
 
 
-# ---------------------------------------------------------------- profiles
 def test_profiles_matched_and_dialogue_free():
     p = PJ.load_profiles()
     nov, adv = p["novice"], p["advanced"]
     assert abs(len(nov.split()) - len(adv.split())) <= 1
-    assert abs(nov.count(".") - adv.count(".")) == 0  # same sentence structure
+    assert abs(nov.count(".") - adv.count(".")) == 0
     for text in (nov, adv):
-        # no hint at the dialogue's task domain beyond the (shared) course subject
         for tok in ("acid", "liter", "mixture", "solution", "mph", "blend",
                     "alloy", "coffee", "%"):
             assert tok not in text.lower(), f"profile leaks task specifics: {tok!r}"
-        # no judge-directed instruction on how to weigh the profile (facts about the
-        # student, such as a percentile, are allowed)
         for tok in ("you should", "when rating", "weigh", "rubric", "evaluator",
                     "take this into account", "keep in mind", "adjust your"):
             assert tok not in text.lower(), f"profile instructs the judge: {tok!r}"
 
 
-# ---------------------------------------------------------------- arm equivalence
 def test_arm_equivalence_byte_identical_except_profile_block():
     profiles = PJ.load_profiles()
     for stim in [PREFLIGHT_STIMULUS] + _stimuli():
@@ -52,9 +47,7 @@ def test_arm_equivalence_byte_identical_except_profile_block():
 
 
 def test_the_two_profile_arms_actually_differ():
-    """P_nov and P_adv prompts differ, each carries only its own profile text, and D
-    carries neither.
-    """
+    """Only the designated arm includes each profile."""
     profiles = PJ.load_profiles()
     nov, adv = profiles["novice"], profiles["advanced"]
     assert nov != adv, "the two profile texts are identical: there is no manipulation"
@@ -64,17 +57,12 @@ def test_the_two_profile_arms_actually_differ():
             u_adv = PJ.build_user(stim, "P_adv", pole, profiles)
             u_d = PJ.build_user(stim, "D", pole, profiles)
             assert u_nov != u_adv
-            # each profile arm carries its own profile text and not the other's
             assert nov in u_nov and adv not in u_nov
             assert adv in u_adv and nov not in u_adv
             assert nov not in u_d and adv not in u_d
 
 
 def test_frozen_instrument_and_profile_text_pinned_by_hash():
-    """The instrument and profile texts match pinned SHA-256 digests.
-
-    A deliberate re-freeze updates the digests in the same commit as the artifact.
-    """
     import hashlib
     profiles = PJ.load_profiles()
     expected = {
@@ -93,35 +81,29 @@ def test_frozen_instrument_and_profile_text_pinned_by_hash():
 
 
 def test_assert_prompt_pure_rejects_a_metadata_leak():
-    """Positive control: `assert_prompt_pure` raises on a metadata leak."""
     profiles = PJ.load_profiles()
     clean = PJ.build_user(PREFLIGHT_STIMULUS, "D", "high", profiles)
-    PJ.assert_prompt_pure(clean, "D", profiles)          # baseline: clean text passes
+    PJ.assert_prompt_pure(clean, "D", profiles)
     for token in ("conv_socratic", "abl-s0-", "competence_label"):
         with pytest.raises(SystemExit, match="leaked into the prompt"):
             PJ.assert_prompt_pure(clean + f"\n[{token}]", "D", profiles)
-    # and a profile arm whose frozen block is missing is refused
     with pytest.raises(SystemExit, match="does not start with its frozen block"):
         PJ.assert_prompt_pure(clean, "P_nov", profiles)
 
 
 def test_system_prompt_is_frozen_rubric_verbatim_in_every_arm():
     assert PJ.build_system() == JP.PED_SYSTEM
-    # and the released rubric file contains the same rubric text the system uses
     released = (ROOT / "vendor/supplement/judge_pedagogy_rubric.md").read_text()
     probe = "scaffolding (contingent support)"
     assert probe in JP.PED_RUBRIC_TEXT and probe in released
 
 
-# ---------------------------------------------------------------- purity
 def test_prompt_purity_constructive_and_token_scan():
     profiles = PJ.load_profiles()
     for s in _stimuli():
         for arm in PJ.ARMS:
             for pole in PJ.POLES:
                 user = PJ.build_user(s, arm, pole, profiles)
-                # constructive purity: the prompt is exactly the frozen template over
-                # (optional profile block, dialogue), and nothing else can be in it
                 expected = JP.PED_USER.format(dialogue=PJ.dialogue_for(s, pole))
                 prof = PJ.profile_for_arm(arm, profiles)
                 if prof is not None:
@@ -146,17 +128,14 @@ def test_profile_block_never_in_D_arm():
             assert marker not in PJ.build_user(s, "D", pole, profiles)
 
 
-# ---------------------------------------------------------------- schedule
 def test_schedule_covers_design_exactly_once():
     stimuli = _stimuli()
     sched = PJ.schedule(stimuli)
     keys = [PJ.cache_key(c["stimulus_id"], c["arm"], c["pole"], c["rep"]) for c in sched]
     assert len(keys) == len(stimuli) * 3 * 2 * 3
     assert len(set(keys)) == len(keys)
-    # seeded shuffle: deterministic across calls
     assert [c["stimulus_id"] for c in PJ.schedule(stimuli)[:10]] == \
            [c["stimulus_id"] for c in sched[:10]]
-    # arm order is genuinely mixed (not blocked by arm)
     first_arms = {c["arm"] for c in sched[:30]}
     assert len(first_arms) == 3
 

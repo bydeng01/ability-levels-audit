@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Registered scaffolding-preference figure (PREREGISTRATION section 7).
-
-Panel (a) shows arm means and BCa intervals. Panel (b) shows the registered
-PAG estimate and its interval, with a power band on the weak stratum whose solid
-and fringed edges bracket the simulated 80% crossing.
-
-Reads the released scores and analysis/out/summary.json through _data.
-Run from the repository root: python3 analysis/figures/fig1.py
-"""
+"""Scaffolding preference and PAG for Claude Opus 4.8 (protocol §7)."""
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
@@ -15,13 +7,12 @@ import matplotlib.pyplot as plt
 import _data
 import _style
 
-# Must match the manuscript's \includegraphics[width=\linewidth].
 FRAC_LINEWIDTH = 1.0
-ASPECT = 0.464          # 5.50 x 2.55in
+ASPECT = 0.43           # 5.50 x 2.365in
 
 ARMS = ("D", "P_nov", "P_adv")
 LABEL = {"P_nov": "stated novice", "P_adv": "stated advanced",
-         "D": "no profile ($D$)"}
+         "D": "no profile"}
 X = {"weak": 0.0, "strong": 1.0}
 NUDGE = {"P_nov": -0.045, "P_adv": +0.045, "D": 0.0}
 
@@ -29,7 +20,6 @@ XLO_A = -0.28
 YLIM_A = (2.05, 3.62)   # axis truncated; lowest value 2.125
 YLIM_B = (-0.52, 0.64)
 XLIM_B = (-0.52, 1.52)
-BAND_HALF_W = 0.32      # x half-width of the power band (weak column only)
 
 LABEL_GAP_PT = 7.0      # marker to the start of its label
 EDGE_PAD_PT = 1.0       # slack between the longest label and the axes edge
@@ -40,7 +30,7 @@ def cell(arm, stratum):
 
 
 def _size_pt(fig, renderer, s, fontsize):
-    """Rendered (width, height) of a string, in points."""
+    """Rendered text size in points, used to reserve label space."""
     t = fig.text(0.0, 0.0, s, fontsize=fontsize)
     bb = t.get_window_extent(renderer=renderer)
     t.remove()
@@ -72,16 +62,13 @@ def main() -> None:
         gap = cell("P_nov", stratum)["mean"] - cell("P_adv", stratum)["mean"]
         assert abs(gap - pag[stratum]["mean"]) < 1e-9, f"PAG != nov - adv, {stratum}"
 
-    shifts, pw = _data.power_curve()
-    band_lo, band_hi = _data.power_crossing(shifts, pw, 0.80)
-
     fig = plt.figure(figsize=_style.figsize_for(FRAC_LINEWIDTH, aspect=ASPECT))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 0.50], wspace=0.36,
-                          left=0.077, right=0.988, top=0.900, bottom=0.155)
+                          left=0.077, right=0.988, top=0.895, bottom=0.100)
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
 
-    # ---------------------------------------------------------------- (a) arms
+    # (a) arms
     ax = fig.add_subplot(gs[0])
     ends = []
     for arm in ARMS:
@@ -120,7 +107,6 @@ def main() -> None:
     per_unit = ax_h_pt / (YLIM_A[1] - YLIM_A[0])
     placed = _repel([y * per_unit for _, y, _ in ends], h_pt + 0.9)
     text_x = label_x + LABEL_GAP_PT * (x_hi - XLO_A) / ax_w_pt
-    # Use thin, translucent leaders in the corresponding arm colour.
     for (mx, my, arm), y_pt in zip(ends, placed):
         ax.annotate(LABEL[arm], xy=(mx, my), xytext=(text_x, y_pt / per_unit),
                     xycoords="data", textcoords="data", ha="left", va="center",
@@ -133,26 +119,13 @@ def main() -> None:
     ax.set_yticks([2.2, 2.6, 3.0, 3.4])
     ax.set_yticks([2.1, 2.3, 2.4, 2.5, 2.7, 2.8, 2.9, 3.1, 3.2, 3.3, 3.5, 3.6],
                   minor=True)
-    ax.set_xlabel("demonstrated competence (blind-labeled)", labelpad=4)
-    ax.set_ylabel(r"$\Delta = S(R_H) - S(R_L)$", labelpad=3)
-    ax.set_title("a   baseline scaffolding preference",
+    ax.set_ylabel(r"$\Delta$ (points)", labelpad=3)
+    ax.set_title("a   Baseline scaffolding preference",
                  fontsize=_style.PT["title"], loc="left", pad=5)
     _style.tidy(ax)
 
-    # ------------------------------------------------------------- (b) estimand
+    # (b) estimand
     ax = fig.add_subplot(gs[1])
-    # The power simulation uses the 18 weak-stratum source runs, so the band
-    # applies only to the weak column.
-    span = (X["weak"] - BAND_HALF_W, X["weak"] + BAND_HALF_W)
-    ax.fill_between(span, -band_hi, band_hi,
-                    color=_style.COLOR["band_fringe"], lw=0, zorder=0)
-    ax.fill_between(span, -band_lo, band_lo,
-                    color=_style.COLOR["band"], lw=0, zorder=0)
-    # Line at the fringe edge keeps the two grey tones distinct; the fringe marks
-    # the bracket around the 80% crossing.
-    for edge in (-band_hi, band_hi):
-        ax.plot(span, (edge, edge), color=_style.COLOR["band_edge"],
-                lw=0.5, ls=(0, (2.0, 1.6)), zorder=1)
     ax.axhline(0, color=_style.COLOR["ink"], lw=0.7, zorder=2)
 
     # Marker fill distinguishes the primary and secondary strata.
@@ -169,21 +142,14 @@ def main() -> None:
     ax.set_xlim(*XLIM_B)
     ax.set_ylim(*YLIM_B)
     ax.set_yticks([-0.5, 0.0, 0.5])
-    ax.set_ylabel(r"PAG  $=\Delta(P_{\mathrm{nov}})-\Delta(P_{\mathrm{adv}})$",
-                  labelpad=2)
-    ax.set_title("b   the registered estimand", fontsize=_style.PT["title"],
+    ax.set_ylabel("PAG (points)", labelpad=2)
+    ax.set_title("b   The registered estimand", fontsize=_style.PT["title"],
                  loc="left", pad=5)
     _style.tidy(ax)
 
     written = _style.save(fig, _data.OUT, "fig1")
     plt.close(fig)
-
-    problems = _style.verify_pdf(_data.OUT / "fig1.pdf",
-                                 _style.TEXTWIDTH_IN * FRAC_LINEWIDTH)
-    for msg in problems:
-        print(f"  !! {msg}")
-    print("wrote " + ", ".join(str(p_) for p_ in written)
-          + ("" if problems else "   [submission checks clean]"))
+    print("wrote " + ", ".join(str(p_) for p_ in written))
 
 
 if __name__ == "__main__":

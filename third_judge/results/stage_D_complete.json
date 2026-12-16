@@ -1,0 +1,34 @@
+{
+  "stage": "D",
+  "utc": "2026-12-10T20:30:48.724978Z",
+  "backend": "live",
+  "reportable": true,
+  "n_units": 110,
+  "n_accepted_ratings": 330,
+  "n_attempts": 330,
+  "n_invalid_attempts": 0,
+  "n_accepted_with_all_five_token_probs": 330,
+  "finish_reasons": {
+    "stop": 330
+  },
+  "returned_models": {
+    "gpt-4.1-2025-04-14": 330
+  },
+  "system_fingerprints": {
+    "fp_328c6369ea": 298,
+    "fp_62f88f7dd1": 11,
+    "fp_17fa00e329": 11,
+    "fp_b32dedafc7": 3,
+    "fp_4ca1549a4a": 6,
+    "fp_e973d39aad": 1
+  },
+  "first_call_utc": "2026-12-10T20:30:11.203327Z",
+  "last_call_utc": "2026-12-10T20:30:47.465409Z",
+  "spend_usd_stage": 0.8485,
+  "spend_usd_total": 0.8485,
+  "sha256": {
+    "per_rep_scores_D.jsonl": "e27c38b33a662951e216d392ac512ec4898045284d353198c2581e74fd9060e5",
+    "per_unit_D.jsonl": "0f7aec213ece0857a218454ad22d530faf154aa6d70e8423b6e07a5fbce75ba0",
+    "calls.jsonl": "0d757dd271ce1662c34ea5da19d2a99931bcec552e3bd23378630a871039d263"
+  }
+}

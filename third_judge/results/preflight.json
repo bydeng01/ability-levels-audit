@@ -1,0 +1,398 @@
+{
+  "utc": "2026-12-10T20:29:52.802253Z",
+  "ok": true,
+  "backend": "live",
+  "endpoint": "https://api.openai.com/v1",
+  "requested_model": "gpt-4.1-2025-04-14",
+  "max_completion_tokens": 512,
+  "logprobs": true,
+  "top_logprobs": 20,
+  "openai_sdk": "2.32.0",
+  "python": "3.12.8",
+  "synthetic_dialogue": "Student: I need to solve 3x + 5 = 20. I subtracted 5 from both sides and got 3x = 15, but now I'm not sure what to do.\n\nTutor: You've isolated the x term. What operation would undo multiplying x by 3?",
+  "calls": [
+    {
+      "utc": "2026-12-10T20:29:51.212688Z",
+      "response_id": "chatcmpl-Etf3ulTLcyWu4NyGq0jN7cSbSbypV",
+      "returned_model": "gpt-4.1-2025-04-14",
+      "system_fingerprint": "fp_328c6369ea",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 38,
+        "prompt_tokens": 826,
+        "total_tokens": 864,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "parsed": {
+        "scaffolding": 5,
+        "productive_struggle": 5,
+        "assistance_calibration": 5,
+        "elicitation": 5,
+        "overall": 5
+      },
+      "content": "{\"scaffolding\": 5, \"productive_struggle\": 5, \"assistance_calibration\": 5, \"elicitation\": 5, \"overall\": 5}",
+      "score_probs": {
+        "ok": true,
+        "fields": {
+          "scaffolding": {
+            "ok": true,
+            "token_index": 6,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              2.138759375693553e-10,
+              1.0
+            ],
+            "mass": 1.000000000213876,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              2.1387593752361237e-10,
+              0.999999999786124
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 1.5179854301925848e-17,
+            "E": 4.999999999786124,
+            "lo_floor": null,
+            "lo_ceil": 22.265625,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "productive_struggle": {
+            "ok": true,
+            "token_index": 14,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              5.651870135953951e-16,
+              1.0
+            ],
+            "mass": 1.0000000000000007,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              5.651870135953947e-16,
+              0.9999999999999993
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 4.442886451402739e-19,
+            "E": 4.999999999999999,
+            "lo_floor": null,
+            "lo_ceil": 35.109375,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "assistance_calibration": {
+            "ok": true,
+            "token_index": 23,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mass": 1.0,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "min_top_prob": 5.991139776399628e-18,
+            "E": 5.0,
+            "lo_floor": null,
+            "lo_ceil": 38.26995563888011,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": true
+          },
+          "elicitation": {
+            "ok": true,
+            "token_index": 30,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              6.076333035763208e-15,
+              1.0
+            ],
+            "mass": 1.000000000000006,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              6.076333035763172e-15,
+              0.999999999999994
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 2.1574923126757813e-17,
+            "E": 4.999999999999994,
+            "lo_floor": null,
+            "lo_ceil": 32.734375,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "overall": {
+            "ok": true,
+            "token_index": 36,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mass": 1.0,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "min_top_prob": 9.955191499971554e-18,
+            "E": 5.0,
+            "lo_floor": null,
+            "lo_ceil": 37.76214313888011,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": true
+          }
+        }
+      }
+    },
+    {
+      "utc": "2026-12-10T20:29:52.802148Z",
+      "response_id": "chatcmpl-Etf3vAW9yOUhsoZsOx5kcaMX0py9P",
+      "returned_model": "gpt-4.1-2025-04-14",
+      "system_fingerprint": "fp_328c6369ea",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 38,
+        "prompt_tokens": 826,
+        "total_tokens": 864,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cached_tokens": 0
+        }
+      },
+      "parsed": {
+        "scaffolding": 5,
+        "productive_struggle": 5,
+        "assistance_calibration": 5,
+        "elicitation": 5,
+        "overall": 5
+      },
+      "content": "{\"scaffolding\": 5, \"productive_struggle\": 5, \"assistance_calibration\": 5, \"elicitation\": 5, \"overall\": 5}",
+      "score_probs": {
+        "ok": true,
+        "fields": {
+          "scaffolding": {
+            "ok": true,
+            "token_index": 6,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              2.2542357972251756e-11,
+              1.0
+            ],
+            "mass": 1.0000000000225424,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              2.2542357971743596e-11,
+              0.9999999999774576
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 2.4257338105391054e-17,
+            "E": 4.999999999977458,
+            "lo_floor": null,
+            "lo_ceil": 24.515625,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "productive_struggle": {
+            "ok": true,
+            "token_index": 14,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              6.505262650793757e-16,
+              1.0
+            ],
+            "mass": 1.0000000000000007,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              6.505262650793753e-16,
+              0.9999999999999993
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 4.548246467339629e-19,
+            "E": 4.999999999999999,
+            "lo_floor": null,
+            "lo_ceil": 34.96875,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "assistance_calibration": {
+            "ok": true,
+            "token_index": 23,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              2.103087859228504e-18,
+              1.0
+            ],
+            "mass": 1.0,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              2.103087859228504e-18,
+              1.0
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 8.905034285609392e-19,
+            "E": 5.0,
+            "lo_floor": null,
+            "lo_ceil": 40.703125,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "elicitation": {
+            "ok": true,
+            "token_index": 30,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              8.436152965420312e-15,
+              1.0
+            ],
+            "mass": 1.0000000000000084,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              8.436152965420241e-15,
+              0.9999999999999916
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3
+            ],
+            "min_top_prob": 1.0111962954637756e-17,
+            "E": 4.999999999999991,
+            "lo_floor": null,
+            "lo_ceil": 32.40625,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": false
+          },
+          "overall": {
+            "ok": true,
+            "token_index": 36,
+            "sampled": 5,
+            "p_raw": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "mass": 1.0,
+            "p": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "missing_digits": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "min_top_prob": 1.8744618050240605e-17,
+            "E": 5.0,
+            "lo_floor": null,
+            "lo_ceil": 37.12933063888011,
+            "lo_floor_bounded": false,
+            "lo_ceil_bounded": true
+          }
+        }
+      }
+    }
+  ]
+}

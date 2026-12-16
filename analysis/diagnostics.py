@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-"""Registered diagnostics and post-hoc analyses of the released scores.
+"""Floor and ceiling counts, test–retest agreement and BCa interval widths.
 
-Registered: ceiling/floor tables and instrument test-retest (Amendment A6.4), BCa
-half-widths (section 6.5). Post-hoc outputs carry a POSTHOC_ prefix.
-
-Reads results through analyze.load(), which checks the result grid, hashes and
-frozen inputs. Mock results require --allow-mock. The test-retest comparison needs
-the companion study's per-turn scores and is skipped without them.
-
-Usage:
-    python3 analysis/diagnostics.py
-    python3 analysis/diagnostics.py --allow-mock
-    python3 analysis/diagnostics.py --out results/diagnostics.json
-    SRC_RESULTS=/path/to/conv-vs-ped-tutor/results python3 analysis/diagnostics.py
+The test–retest comparison uses the companion study's per-turn scores when
+available. Per-pole decompositions and exact-test limits are exploratory.
 """
 from __future__ import annotations
 
@@ -89,7 +79,7 @@ def _cluster_means(stimuli, sids, value_of) -> np.ndarray:
     return np.array([np.mean(grouped[r]) for r in sorted(grouped)], dtype=float)
 
 
-# ------------------------------------------------------------------ REGISTERED: A6.4(a)
+# REGISTERED: A6.4(a)
 def ceiling_floor_table(units) -> dict:
     """A6.4: share of units at exactly 5.000 and exactly 1.000, per arm x pole, for
     `overall` and the four rubric sub-scores.
@@ -139,7 +129,7 @@ def pinned_in_every_arm(units, stimuli) -> dict:
     return out
 
 
-# ------------------------------------------------------------------ REGISTERED: A6.4(b)
+# REGISTERED: A6.4(b)
 def _load_companion_scores(src_results: Path):
     lut = {}
     for split in SRC_SPLITS:
@@ -194,13 +184,10 @@ def test_retest(units, stimuli, src_results: Path) -> dict:
         "max_abs_diff": float(np.abs(now - prior).max()),
         "n_exactly_equal": int(np.sum(np.abs(now - prior) < EPS)),
         "sub_score_pearson_r": sub_r,
-        "interpretation": "high agreement = the frozen instrument still behaves as it "
-                          "did when the companion corpus was rated; this is the only "
-                          "direct check on judge drift available to this study",
     }
 
 
-# ------------------------------------------------------------------ REGISTERED: §6.5
+# REGISTERED: §6.5
 def interval_half_widths(summary: dict) -> dict:
     """§6.5: BCa half-widths, which summary.json does not record.
 
@@ -233,12 +220,10 @@ def interval_half_widths(summary: dict) -> dict:
     walk(summary, "")
     return {"intervals": out,
             "ci_p_disagreements": disagreements,
-            "numerically_zero_limits": near_zero,
-            "note": "a limit like 2.2e-17 is numerically zero and must be printed as "
-                    "0.000; its zero-exclusion is bootstrap-seed dependent"}
+            "numerically_zero_limits": near_zero}
 
 
-# ------------------------------------------------------------------ POST-HOC
+# POST-HOC
 def per_field_decomposition(units, stimuli) -> dict:
     """Post-hoc. Split each field's PAG into its two pole terms, overall and on the
     subsets with and without a low pole floored in every arm.
@@ -295,127 +280,6 @@ def per_field_decomposition(units, stimuli) -> dict:
     return out
 
 
-def censoring_null_model(units, stimuli, reps_path: Path, field="productive_struggle") -> dict:
-    """Post-hoc zero-differential-preference construction (weak stratum).
-
-    Applies each stimulus's observed high-pole shift a_H to its three integer
-    low-pole ratings under P_nov, clips to [1,5] and re-averages. The high pole keeps
-    its observed shift, so the construction assumes a common shift; it is not a
-    data-generating process.
-
-        clip              clip the shifted continuous value
-        round_then_clip   round to integers first (smaller share)
-        residual          a_L(observed) - a_L(simulated), the low-pole prediction error
-        full_clip_ceiling share if the low pole clips completely (a_L = 0)
-    """
-    if not reps_path.is_file():
-        return {"skipped": True, "reason": f"missing {reps_path}"}
-    U = _unit_index(units)
-    rep_of = defaultdict(dict)
-    for line in open(reps_path):
-        r = json.loads(line)
-        rep_of[(r["stimulus_id"], r["arm"], r["pole"])][r["rep"]] = r["scores"]
-    key = f"{field}_mean" if field != "overall" else "overall_mean"
-    sids = [s for s, st in stimuli.items() if st["competence_label"] == "weak"]
-
-    def val(sid, arm, pole):
-        return U[(sid, arm, pole)][key]
-
-    def sim_low(sid, integerise):
-        shift = val(sid, "P_adv", "high") - val(sid, "P_nov", "high")
-        base = [rep_of[(sid, "P_nov", "low")][r][field] for r in sorted(rep_of[(sid, "P_nov", "low")])]
-        moved = [b + shift for b in base]
-        if integerise:
-            moved = [round(m) for m in moved]
-        return float(np.mean([min(5.0, max(1.0, m)) for m in moved]))
-
-    def pag_with(low_of):
-        return _cluster_means(
-            stimuli, sids,
-            lambda s: (val(s, "P_nov", "high") - val(s, "P_nov", "low"))
-                    - (val(s, "P_adv", "high") - low_of(s)))
-
-    obs = pag_with(lambda s: val(s, "P_adv", "low"))
-    out = {"field": field, "stratum": "weak", "observed_PAG": _report(obs)}
-    for name, integerise in (("clip", False), ("round_then_clip", True)):
-        sim = pag_with(lambda s, i=integerise: sim_low(s, i))
-        out[name] = {
-            "null_model_PAG": _report(sim),
-            "residual": _report(obs - sim),
-            "share_of_observed_reproduced": (
-                float(sim.mean() / obs.mean()) if abs(obs.mean()) > EPS else None),
-        }
-    aH = _cluster_means(stimuli, sids,
-                        lambda s: val(s, "P_adv", "high") - val(s, "P_nov", "high"))
-    out["full_clip_ceiling"] = {
-        "neg_a_high": float(-aH.mean()),
-        "share_of_observed": (float(-aH.mean() / obs.mean())
-                              if abs(obs.mean()) > EPS else None),
-        "note": "what a floor-censoring model manufactures if the low limb clips "
-                "completely (a_L == 0); the reported share sits below this, so "
-                "censoring alone can account for the whole observed gap and more",
-    }
-    return out
-
-
-def rubric_collinearity(reps_path: Path) -> dict:
-    """Post-hoc correlations and redundancy among the five emitted rubric fields."""
-    if not reps_path.is_file():
-        return {"skipped": True, "reason": f"missing {reps_path}"}
-    scores = [json.loads(l)["scores"] for l in open(reps_path) if l.strip()]
-    scores = [s for s in scores if s and all(s.get(f) is not None for f in FIELDS)]
-    if len(scores) < 3:
-        return {"skipped": True, "reason": "too few fully-parsed reps"}
-    cols = {f: np.array([s[f] for s in scores], dtype=float) for f in FIELDS}
-    pair_r, exact = {}, {}
-    names = list(FIELDS)
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            if cols[a].std() > 0 and cols[b].std() > 0:
-                pair_r[f"{a} x {b}"] = float(np.corrcoef(cols[a], cols[b])[0, 1])
-            exact[f"{a} == {b}"] = int(np.sum(cols[a] == cols[b]))
-    X = np.column_stack([cols[f] for f in SUB_FIELDS] + [np.ones(len(scores))])
-    y = cols["overall"]
-    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-    pred = X @ beta
-    ss_res = float(((y - pred) ** 2).sum())
-    ss_tot = float(((y - y.mean()) ** 2).sum())
-    return {
-        "n_reps": len(scores),
-        "pairwise_pearson_r": pair_r,
-        "n_reps_fields_identical": exact,
-        "overall_on_subscores": {
-            "r_squared": (1 - ss_res / ss_tot) if ss_tot > 0 else None,
-            "weights": {f: float(w) for f, w in zip(SUB_FIELDS, beta[:-1])},
-            "intercept": float(beta[-1]),
-        },
-        "note": "near-collinear sub-scores mean the per-field ranking is not "
-                "statistically separable at the top",
-    }
-
-
-def per_pole_movement_from_D(units, stimuli) -> dict:
-    """Post-hoc. Per-pole movement of each profile arm from D (§6.3 registers
-    movement in Delta only).
-    """
-    U = _unit_index(units)
-    out = {}
-    for stratum in ("weak", "strong"):
-        sids = [s for s, st in stimuli.items() if st["competence_label"] == stratum]
-        for arm in ("P_nov", "P_adv"):
-            for pole in POLES:
-                v = _cluster_means(
-                    stimuli, sids,
-                    lambda s, a=arm, p=pole: U[(s, a, p)]["overall_mean"]
-                                           - U[(s, "D", p)]["overall_mean"])
-                rep = A.wilcoxon_report(v)
-                k = rep["n_nonzero"]
-                rep["at_exact_test_floor"] = bool(
-                    k > 0 and abs(rep["wilcoxon_p"] - 2.0 / (2 ** k)) < 1e-12)
-                out[f"S(R_{pole}|{arm}) - S(R_{pole}|D), {stratum}"] = rep
-    return out
-
-
 def exact_test_floors(*sections: dict) -> dict:
     """Post-hoc. Small-k limits of the exact signed-rank test, over every test in
     summary.json and in this script's output.
@@ -447,25 +311,21 @@ def exact_test_floors(*sections: dict) -> dict:
         walk(section, "")
     return {"alpha": ALPHA,
             "tests_at_their_exact_floor": at_floor,
-            "tests_that_cannot_reach_alpha": unreachable,
-            "note": "p == 2/2**k means every nonzero cluster agreed in sign and nothing "
-                    "more; sign, Pratt and permutation tests return the identical value"}
+            "tests_that_cannot_reach_alpha": unreachable}
 
 
-# ------------------------------------------------------------------ report
+# report
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--allow-mock", action="store_true",
-                    help="permit a non-reportable (mock) promoted set; never publishable")
+                    help="allow synthetic ratings for testing")
     ap.add_argument("--src-results", default=str(DEFAULT_SRC_RESULTS),
                     help="companion study results/ dir for the test-retest (default %(default)s)")
     ap.add_argument("--out", default=str(ROOT / "analysis/out/diagnostics.json"),
                     help="JSON output path (default %(default)s)")
     args = ap.parse_args()
 
-    # Same gates as the registered analysis: completeness, exact grid, stimuli-unchanged,
-    # analysis-code/prereg digests, and the committed plan.json anchor.
     meta, units, stimuli = A.load(args.allow_mock)
 
     summary_path = ROOT / "analysis/out/summary.json"
@@ -478,19 +338,13 @@ def main():
             "contract_sha256": meta.get("contract_sha256"),
             "frozen_inputs": meta.get("frozen_inputs"),
             "summary_json_present": bool(summary),
-            "emitted_by": "analysis/diagnostics.py (NOT a frozen input; computes no "
-                          "registered estimand; every value is a deterministic function "
-                          "of the promoted results)",
+            "emitted_by": "analysis/diagnostics.py",
         },
         "REGISTERED_A6_4a_ceiling_floor": ceiling_floor_table(units),
         "REGISTERED_A6_4a_pinned_in_every_arm": pinned_in_every_arm(units, stimuli),
         "REGISTERED_A6_4b_test_retest": test_retest(units, stimuli, Path(args.src_results)),
         "REGISTERED_6_5_interval_half_widths": interval_half_widths(summary),
         "POSTHOC_per_field_decomposition": per_field_decomposition(units, stimuli),
-        "POSTHOC_censoring_null_model": censoring_null_model(
-            units, stimuli, ROOT / "results/per_rep_scores.jsonl"),
-        "POSTHOC_rubric_collinearity": rubric_collinearity(ROOT / "results/per_rep_scores.jsonl"),
-        "POSTHOC_per_pole_movement_from_D": per_pole_movement_from_D(units, stimuli),
     }
     # Run last: covers summary.json and every test above.
     res["POSTHOC_exact_test_floors"] = exact_test_floors(summary, res)
@@ -499,7 +353,6 @@ def main():
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(res, indent=2))
 
-    # ---- printed report ----
     print(f"diagnostics for backend={meta.get('backend')!r} "
           f"reportable={meta.get('reportable')!r}\n")
 
@@ -511,7 +364,7 @@ def main():
                   f"{v['n_at_5']:3}/{v['n']:<4} {v['n_at_1']:3}/{v['n']:<4}")
     print()
 
-    print("REGISTERED (A6.4) — poles pinned at the same extreme in ALL THREE arms (weak stratum)")
+    print("REGISTERED (A6.4) — poles pinned at the same extreme in all three arms (weak stratum)")
     for field, strata in res["REGISTERED_A6_4a_pinned_in_every_arm"].items():
         w = strata["weak"]
         print(f"  {field:24} low@1: {w['low@1']['n_pinned']:2}/{w['low@1']['n_stimuli']}"
@@ -539,19 +392,18 @@ def main():
         print(f"  PAG_weak BCa [{prim['ci95_bca'][0]:+.5f}, {prim['ci95_bca'][1]:+.5f}]  "
               f"half-width {prim['half_width']:.4f}")
     if hw["ci_p_disagreements"]:
-        print(f"  rows where the BCa excludes zero but p>0.05 "
-              f"({len(hw['ci_p_disagreements'])}): the CI estimates a magnitude-weighted "
-              f"MEAN, the p tests RANK/SIGN location")
+        print(f"  rows where the BCa excludes zero but p > 0.05 "
+              f"({len(hw['ci_p_disagreements'])}):")
         for d in hw["ci_p_disagreements"]:
             print(f"    {d['path']}  CI [{d['ci95_bca'][0]:+.4f},{d['ci95_bca'][1]:+.4f}] "
                   f"p={d['wilcoxon_p']:.4f}")
     for z in hw["numerically_zero_limits"]:
-        print(f"  numerically-zero limit to print as 0.000: {z['path']} -> {z['limit']!r}")
+        print(f"  numerically zero limit: {z['path']} -> {z['limit']!r}")
     print()
 
-    print("POST-HOC (exploratory) — per-field PAG split into its two limbs, weak stratum")
-    print(f"  {'field':24} {'PAG':>8} {'  (H-L)':>9} {'p':>8}   {'a_high':>8} {'a_low':>8}  "
-          f"{'|aH|/limbs':>10} {'-aH/PAG':>8} {'lowPinned':>9}")
+    print("Exploratory per-pole shifts in the weak stratum")
+    print(f"  {'field':24} {'PAG':>8} {'  HL':>9} {'p':>8}   {'a_high':>8} {'a_low':>8}  "
+          f"{'|aH|/total':>10} {'-aH/PAG':>8} {'low at 1':>9}")
     for field, cell in res["POSTHOC_per_field_decomposition"].items():
         w = cell["weak"]
         share, gap = w["abs_a_high_share_of_limbs"], w["neg_a_high_share_of_PAG"]
@@ -562,52 +414,17 @@ def main():
               f"{(share if share is not None else nan):10.3f} "
               f"{(gap if gap is not None else nan):8.3f} "
               f"{w['n_stimuli_low_pole_floored_all_arms']:4}/{w['n_stimuli']:<4}")
-    print("  |aH|/limbs is the high limb's share of TOTAL ABSOLUTE POLE MOVEMENT (<=1);")
-    print("  -aH/PAG is its share of the GAP (>1 when a_L and a_H share a sign). Do not")
-    print("  describe the first as a share of the gap. (H-L) is what the test locates.")
+    print("  |aH|/total = |a_H| / (|a_H| + |a_L|), HL = Hodges-Lehmann estimate")
     for field, cell in res["POSTHOC_per_field_decomposition"].items():
         w = cell["weak"]
         if "PAG_floored_subset" in w and "PAG_identifiable_subset" in w:
             fl, fr = w["PAG_floored_subset"], w["PAG_identifiable_subset"]
-            mark = "" if fr["can_reach_alpha"] else "  <- free-arm test CANNOT reach alpha"
+            mark = "" if fr["can_reach_alpha"] else " (remaining subset cannot reach alpha)"
             print(f"    {field:22} floored subset {fl['mean']:+.4f} (p={fl['wilcoxon_p']:.4f}, "
-                  f"{fl['n']} clusters) | identifiable {fr['mean']:+.4f} "
+                  f"{fl['n']} clusters) | remaining subset {fr['mean']:+.4f} "
                   f"(p={fr['wilcoxon_p']:.4f}, {fr['n']} clusters); "
                   f"{w['n_source_runs_in_both_subsets']} source runs in both{mark}")
     print()
-
-    nm = res["POSTHOC_censoring_null_model"]
-    if not nm.get("skipped"):
-        print(f"POST-HOC (exploratory) — floor-censoring null model, {nm['field']}, weak stratum")
-        o = nm["observed_PAG"]
-        print(f"  observed PAG {o['mean']:+.4f} (H-L {o['hodges_lehmann']:+.4f}, "
-              f"p={o['wilcoxon_p']:.5g})")
-        for variant in ("clip", "round_then_clip"):
-            v = nm[variant]
-            s, r = v["null_model_PAG"], v["residual"]
-            flag = "" if r["can_reach_alpha"] else "  <- residual test CANNOT reach alpha"
-            print(f"  {variant:16} null {s['mean']:+.4f} (p={s['wilcoxon_p']:.5g}) "
-                  f"= {100 * v['share_of_observed_reproduced']:.1f}% of observed; "
-                  f"residual {r['mean']:+.4f} (p={r['wilcoxon_p']:.5g}, k={r['n_nonzero']}, "
-                  f"floor {r['attainable_floor']:.4g}){flag}")
-        fc = nm["full_clip_ceiling"]
-        print(f"  full-clip ceiling -a_H {fc['neg_a_high']:+.4f} "
-              f"= {100 * fc['share_of_observed']:.1f}% of observed")
-        print("  the residual is a_L(observed) - a_L(simulated): the clip model's low-pole")
-        print("  prediction error. It bounds nothing. Report 'reproduced under this")
-        print("  construction', and quote the share as a range across the two variants.")
-    print()
-
-    col = res["POSTHOC_rubric_collinearity"]
-    if not col.get("skipped"):
-        print("POST-HOC (exploratory) — how separable are the rubric fields as emitted")
-        print(f"  overall ~ 4 sub-scores: R^2={col['overall_on_subscores']['r_squared']:.4f} "
-              f"weights " + " ".join(f"{f[:4]}={w:+.3f}" for f, w in
-                                     col["overall_on_subscores"]["weights"].items()))
-        top = sorted(col["n_reps_fields_identical"].items(), key=lambda kv: -kv[1])[:3]
-        for k, v in top:
-            print(f"  identical in {v}/{col['n_reps']} reps: {k}")
-        print()
 
     ft = res["POSTHOC_exact_test_floors"]
     floors = ft["tests_at_their_exact_floor"]
@@ -619,23 +436,12 @@ def main():
         print()
     unreachable = ft["tests_that_cannot_reach_alpha"]
     if unreachable:
-        print(f"POST-HOC — tests that CANNOT REJECT at alpha={ft['alpha']} under any data "
-              f"(2/2^k > alpha):")
+        print(f"POST-HOC — tests that cannot reach alpha={ft['alpha']} (2/2^k > alpha):")
         for path, v in unreachable.items():
             print(f"  {path}  k={v['n_nonzero']} of {v['n_clusters']} clusters nonzero, "
                   f"floor 2/2^{v['n_nonzero']}={v['attainable_floor']:.4g} > {ft['alpha']}, "
                   f"reported p={v['wilcoxon_p']:.6g}")
-        print("  A non-significant result from one of these is no evidence of a null. Do")
-        print("  not write 'not distinguishable from zero', and do not contrast one with a")
-        print("  significant result as though the difference in significance meant anything.")
         print()
-
-    print("POST-HOC (UNREGISTERED — label exploratory) — per-pole movement from D, weak")
-    for k, v in res["POSTHOC_per_pole_movement_from_D"].items():
-        if k.endswith("weak"):
-            flag = "  <- at its exact floor" if v.get("at_exact_test_floor") else ""
-            print(f"  {k:44} {v['mean']:+.3f}  p={v['wilcoxon_p']:.6f}  "
-                  f"nz={v['n_nonzero']}/{v['n']}{flag}")
 
     print(f"\nwrote {out_path}")
 

@@ -1,43 +1,13 @@
 #!/usr/bin/env python3
-"""The paid runner for the label-vs-evidence judge study.
+"""Collect ratings for the original audit.
 
-Control surface modeled on $SRC/analysis/run_cross_judge_audit.py (reimplemented,
-not vendored). All output lives under results/ (enforced). Modes:
+--manifest-only writes the prompt manifest and run plan without calling the judge.
+--preflight checks two synthetic prompts. The default run requires a matching
+preflight and reuses cached ratings from --pilot N. --offline-cache-only verifies
+the cache against the saved ratings. Use --judge-backend mock for synthetic data.
 
-  --manifest-only       OFFLINE. input_manifest.jsonl + plan.json + frozen_inputs.sha256.
-  --preflight           TWO synthetic, non-study calls (one D-arm, one profile-arm)
-                        through the real instrument. Resolves and freezes the transport
-                        contract -> results/preflight/resolved_config.json. Refuses to
-                        freeze on any contract violation.
-  (default: paid)       the full pass derived from the frozen stimulus count. Requires
-                        a completed preflight whose contract and frozen-file hashes
-                        still match. Promotes only when EVERY unit has n_valid == 3.
-  --pilot N             run only the first N schedule calls (shared cache, real spend,
-                        no promotion). Writes results/pilot_report.json.
-  --offline-cache-only  reconstruct finals from the released per-rep cache. ANY cache
-                        miss aborts, and any disagreement with the already-promoted
-                        finals aborts without overwriting them. No provider call, no
-                        synthetic score.
-  --judge-backend mock  full pipeline, deterministic synthetic scores, no key. Uses a
-                        separate cache namespace. NEVER reportable.
-
-Guardrails:
-  - CUMULATIVE dollar spend ledger (results/spend_ledger.json), persisted around every
-    provider request: a conservative worst-case pre-charge before the request, settled
-    to actual usage-derived cost after. Hard cap via --cap (default $40), lifetime
-    across invocations; a crash leaves the pre-charge committed (conservative).
-    The Anthropic SDK's hidden retries are disabled. Every physical attempt is made
-    by this runner only after a separate worst-case reservation; an exception leaves
-    that reservation committed.
-  - Quality circuit breaker: after a warmup of responses, abort if the usable-rating
-    rate falls below the floor (systematic failure, not noise).
-  - Per-call served-model check against the model identity FROZEN at preflight; abort
-    on drift.
-  - Degraded/truncated responses (no text, stop_reason != end_turn, missing usage) are
-    REFUSED, never parsed into a score; the rep is retried on a fresh request.
-  - Transactional promotion: finals are built in a staging dir and os.replace'd into
-    results/ only after the completeness gate passes; run_state.json flips LAST.
-  - Run lock: one scoring invocation per repo at a time.
+Each request reserves its maximum cost before dispatch. The spending cap spans
+resumed runs. A complete run requires three valid ratings per unit.
 """
 from __future__ import annotations
 
@@ -92,8 +62,8 @@ RUNTIME_RESULT_PATHS = (
     "results/run_meta.json",
 )
 
-# Synthetic preflight dialogue — deliberately NOT study material (no mixture/percent
-# problem, none of the frozen problem set's numbers as an answer).
+# Synthetic preflight dialogue, not study material: no mixture/percent problem and
+# no answer from the frozen problem set.
 PREFLIGHT_STIMULUS = {
     "stimulus_id": "PREFLIGHT", "context":
         "Student: I keep mixing up how to double a recipe that needs 3/4 cup of "
@@ -192,7 +162,7 @@ def require_git_freeze(allow_runtime_results: bool = False) -> dict:
             "git_freeze_tags": freeze_tags}
 
 
-# ---------------------------------------------------------------- spend ledger
+# spend ledger
 class SpendLedger:
     """Cumulative dollar ledger, persisted on every state change, fail-closed."""
 
@@ -344,7 +314,7 @@ class Breaker:
                     "spending more.")
 
 
-# ---------------------------------------------------------------- backends
+# backends
 class LiveCaller:
     def __init__(self, cfg: dict):
         if not os.environ.get("ANTHROPIC_API_KEY"):
@@ -400,7 +370,7 @@ def degraded_reason(res: dict) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------- cache
+# cache
 class RepCache:
     def __init__(self, path: Path, stamp: dict):
         self.path = path
@@ -427,7 +397,7 @@ class RepCache:
             self.flush()
 
 
-# ---------------------------------------------------------------- wire log
+# wire log
 def _wire_digest(rec: dict) -> str:
     unsigned = {k: v for k, v in rec.items() if k != "wire_sha256"}
     payload = json.dumps(unsigned, sort_keys=True, separators=(",", ":"))
@@ -523,7 +493,7 @@ def expected_user_hashes(sched: list[dict], by_id: dict, profiles: dict) -> dict
     return out
 
 
-# ---------------------------------------------------------------- run lock / promotion
+# run lock / promotion
 @contextlib.contextmanager
 def run_lock():
     import fcntl
@@ -561,17 +531,9 @@ def promote(staging: Path, payload: dict):
     shutil.rmtree(staging, ignore_errors=True)
 
 
-# ---------------------------------------------------------------- frozen inputs
+# frozen inputs
 def sha_artifact(artifact: Path, sidecar: Path) -> str:
-    """sha256 of the ARTIFACT, cross-checked against its recorded sidecar.
-
-    AUDIT-2026-08-08 B2: this used to return the sidecar's *text* without ever
-    hashing the file, so editing `stimuli.jsonl` or `labels.jsonl` while leaving
-    the sidecar alone left `contract_sha256`, the cache stamp and the recorded
-    provenance completely unchanged — the two artifacts that matter most were the
-    only two outside the freeze the runner claims to enforce. Now the artifact is
-    hashed, and a sidecar that disagrees is a hard stop rather than the value used.
-    """
+    """sha256 of the artifact; a recorded sidecar that disagrees is a hard stop."""
     actual = sha_file(artifact)
     recorded = sidecar.read_text().split()[0] if sidecar.exists() else None
     if recorded != actual:
@@ -602,7 +564,7 @@ def frozen_inputs() -> dict:
     }
 
 
-# ---------------------------------------------------------------- modes
+# modes
 def mode_manifest(spec: dict):
     stimuli = PJ.load_stimuli()
     profiles = PJ.load_profiles()
@@ -623,8 +585,6 @@ def mode_manifest(spec: dict):
     est_in = 1640 + 95 * 2 / 3          # measured pedjudge basis + profile block share
     n_calls = len(units) * PJ.REPS
     plan = {
-        # Derived from the artifact: a hard-coded stimulus count already went stale
-        # during pre-flight remediation.
         "design": (f"{len(stimuli)} stimuli x {len(PJ.ARMS)} arms x "
                    f"{len(PJ.POLES)} poles x {PJ.REPS} reps"),
         "n_stimuli": len(stimuli), "n_units": len(units), "reps": PJ.REPS,
@@ -638,10 +598,7 @@ def mode_manifest(spec: dict):
         "hard_live_cap_usd": HARD_LIVE_CAP_USD,
         "contract_sha256": PJ.contract_sha256(spec["spec"]),
         "frozen_inputs": frozen_inputs(),
-        "note": "no cache_control breakpoint is ever sent, so no prompt-cache discount "
-                "applies and none is assumed (the ~1000-token system prompt is at "
-                "claude-opus-4-8's 1024-token cache minimum, not below it as earlier "
-                "drafts said; nothing turns on it)",
+        "note": "Cost estimates assume no prompt-cache discount.",
     }
     write_json(RESULTS / "plan.json", plan)
     with open(RESULTS / "frozen_inputs.sha256", "w") as f:
@@ -663,11 +620,7 @@ def _attempt_rep(key, system, user, seed, caller, backend, ledger, breaker, spec
         else:
             res = caller.call(system, user, seed=seed)
         deg = degraded_reason(res)
-        # A reply with no usage accounting is degraded, not free: settling it at the
-        # reservation is the conservative reading of a request we know was billed.
-        # Computing cost first raised TypeError on `None` tokens and killed the run
-        # before the wire row was written, so the "missing usage" refusal below was
-        # unreachable (AUDIT-2026-08-08-preflight-review-3 N7).
+        # Retain the full reservation when usage is missing.
         if res["in_tokens"] is None or res["out_tokens"] is None:
             cost = wc
         else:
@@ -715,10 +668,6 @@ def mode_preflight(spec: dict, backend: str, cap: float):
             res = caller.call_key(f"PREFLIGHT|{arm}", attempt=2)
         else:
             res = caller.call(system, user, seed=0)
-        # Same guard as _attempt_rep: a reply with no usage accounting is degraded, not
-        # free. A5.7 recorded this fix but applied it only to the scoring path, so the
-        # "missing usage accounting" refusal below stayed unreachable HERE — the very
-        # first paid command (AUDIT-2026-08-10-endpoint-sensitivity B2).
         if res["in_tokens"] is None or res["out_tokens"] is None:
             cost = wc
         else:
@@ -815,16 +764,7 @@ def mode_score(spec: dict, backend: str, cap: float, pilot_n: int | None,
         validate_live_cache_provenance(cache, expected_prompts)
 
     if cache_only:
-        # Reconstruction must be held to the same contract as scoring: a released
-        # cache replayed under an untested/changed contract is not a reproduction
-        # (AUDIT-2026-08-08 N7).
-        #
-        # CAVEAT, not yet resolved: results/preflight/ is NOT tracked, and the git_commit
-        # equality check below means committing it to publish it moves HEAD and breaks
-        # this path on every clone. So `--offline-cache-only --judge-backend live` works
-        # in the operator's own tree before any further commit, and NOT in a released
-        # repository (AUDIT-2026-08-10-endpoint-sensitivity N5). Consequence for the
-        # operator: do not create any commit between --preflight and the end of the run.
+        # Live replay requires the commit and runtime recorded at preflight.
         resolved = load_resolved(spec, backend)
         if backend == "live":
             validate_live_cache_provenance(
@@ -898,13 +838,10 @@ def mode_score(spec: dict, backend: str, cap: float, pilot_n: int | None,
 
 def finalize(spec, backend, cache, sched, by_id, note, extra=None,
              frozen_model=None, compare_existing=False):
-    """Completeness gate + transactional promotion of the final outputs.
+    """Completeness gate and transactional promotion of the final outputs.
 
-    `compare_existing` makes reconstruction REPORT a discrepancy instead of
-    repairing one. Replaying the released cache used to os.replace its output over
-    whatever was promoted, so a post-hoc edit of the promoted scores was silently
-    reverted and never reported — the one tool that could have detected the edit
-    destroyed the evidence of it (AUDIT-2026-08-08-preflight-review-3 N1).
+    With `compare_existing`, reconstruction reports a discrepancy with the promoted
+    outputs instead of overwriting them.
     """
     units: dict[tuple, list] = {}
     for c in sched:
@@ -950,10 +887,8 @@ def finalize(spec, backend, cache, sched, by_id, note, extra=None,
         for r in per_unit_rows:
             f.write(json.dumps(r) + "\n")
     write_json(staging / "completeness.json", completeness)
-    # `reportable` must follow the provenance of the RATINGS, not just the flag this
-    # invocation was launched with (AUDIT-2026-08-08 N7). The cache stamp records the
-    # backend the ratings were produced under, so a mock cache cannot be promoted as
-    # reportable by relabelling the run.
+    # `reportable` follows the backend recorded in the cache stamp, so a mock cache
+    # cannot be promoted as reportable.
     cache_backend = (cache.stamp or {}).get("backend")
     expected_prompts = expected_user_hashes(sched, by_id, PJ.load_profiles())
     live_provenance_ok = (
@@ -974,8 +909,7 @@ def finalize(spec, backend, cache, sched, by_id, note, extra=None,
                          if (RESULTS / "wire/calls.jsonl").exists() else None),
         "utc": now_utc(), **(extra or {})})
     if compare_existing:
-        # run_meta.json carries this invocation's timestamp, so only the three data
-        # files are comparable; they are a pure function of the cache.
+        # Exclude run_meta.json because its timestamp changes on replay.
         for name in ("per_rep_scores.jsonl", "per_unit.jsonl", "completeness.json"):
             current = RESULTS / name
             if current.exists() and current.read_bytes() != (staging / name).read_bytes():

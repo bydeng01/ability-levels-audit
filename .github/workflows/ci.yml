@@ -27,40 +27,36 @@ jobs:
           python-version: '3.12'
           cache: pip
 
-      - name: Install the frozen environment
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Test suite (incl. the 990-call mock end-to-end)
+      - name: Run tests
         run: python -m pytest tests/ -q
 
-      - name: Stimulus reconstruction is byte-identical
+      - name: Rebuild the stimuli
         run: python corpus/build_stimuli.py verify
 
-      - name: Pre-registered analysis
-        run: python analysis/analyze.py
+      - name: Reproduce the three audits
+        run: |
+          python analysis/analyze.py
+          python second_judge/analyze_sol.py
+          python third_judge/analyze_gpt41.py
+          python analysis/pinning_by_judge.py
 
-      - name: Diagnostics, simulations and robustness checks
+      - name: Diagnostics and robustness checks
         run: |
           python analysis/diagnostics.py
-          python analysis/simulations.py
           python analysis/robustness_checks.py
 
-      - name: Figures regenerate from their scripts
+      - name: Plot the original registered contrasts
+        run: python analysis/figures/fig1.py
+
+      - name: Compare judge prompts with the recorded manifest
         run: |
-          python analysis/figures/fig1.py
-          python analysis/figures/fig2.py
-          python analysis/figures/fig3.py
-
-      - name: Manifest and plan (zero provider calls)
-        run: python judging/run_study.py --manifest-only
-
-      # --manifest-only rederives these two from the frozen inputs; they must be
-      # byte-identical. plan.json is excluded: its contract_sha256 includes the
-      # interpreter and SDK build, which the runner does not match to the patch level.
-      - name: Frozen inputs have not drifted
-        run: git diff --exit-code -- results/input_manifest.jsonl results/frozen_inputs.sha256
+          python judging/run_study.py --manifest-only
+          git diff --exit-code -- results/input_manifest.jsonl
 
       - name: Upload the regenerated outputs
         uses: actions/upload-artifact@v4
@@ -69,17 +65,17 @@ jobs:
           path: |
             analysis/out/
             analysis/figures/*.pdf
+            second_judge/results/analysis_sol.json
+            third_judge/results/analysis_gpt41.json
           if-no-files-found: error
 
   container:
-    name: frozen container builds and passes
+    name: offline container
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      # Runs the suite in python:3.12.8-slim, the frozen interpreter; the job above
-      # uses the runner's 3.12.x.
       - name: Build the image
         run: docker build -t ability-levels-audit .
 

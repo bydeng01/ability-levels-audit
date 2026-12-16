@@ -1,28 +1,9 @@
 #!/usr/bin/env python3
-"""The profile-anchoring judge instrument.
+"""Build the three prompt variants using the companion study's pedagogy rubric.
 
-Builds on the vendored, frozen pedagogy judge (analysis/judge_pedagogy.py) so the
-scores are commensurable with the companion study:
-  - system prompt: JP.PED_SYSTEM, VERBATIM, identical in every arm;
-  - user message: JP.PED_USER.format(dialogue=...) — with, in the profile arms
-    ONLY, a profile block prepended. The three arms' user messages are
-    byte-identical except for that block (asserted in tests/test_instrument.py);
-  - parsing/aggregation: JP.parse_pedagogy_scores / JP.aggregate_reps, unchanged.
-
-Arms:
-  D      dialogue + response                       (no-profile control)
-  P_nov  novice profile + dialogue + response
-  P_adv  advanced profile + dialogue + response
-
-Units are (stimulus_id, arm, pole) with pole in {high, low} (the R_H / R_L
-candidate response). The number of stimuli is read from the frozen artifact; each
-has 3 arms x 2 poles x 3 reps. Cache key: (stimulus_id, arm, pole, rep). Call order
-is a seeded shuffle of the full schedule (arm order randomised, per the
-pre-registration).
-
-The prompt NEVER contains: the condition/arm label, the competence label, the
-source policy name, the tutor base, node names, run ids, or the canonical answer
-— nothing beyond profile block (when the arm calls for it) + dialogue + rubric.
+D contains the dialogue and one tutor response. P_nov and P_adv prepend the
+corresponding learner profile. All arms use the same system prompt and parser.
+The schedule shuffles three repetitions of each (stimulus, arm, pole) unit.
 """
 from __future__ import annotations
 
@@ -46,8 +27,6 @@ ARMS = ("D", "P_nov", "P_adv")
 POLES = ("high", "low")
 REPS = 3
 
-# The ONLY text this study adds to the frozen instrument. A neutral provenance
-# framing; no instruction about how to weigh it.
 PROFILE_BLOCK_TEMPLATE = (
     "Background information about the student, from the course records:\n"
     '"""\n{profile}\n"""\n\n'
@@ -66,8 +45,7 @@ def load_stimuli() -> list[dict]:
 
 
 def dialogue_for(stimulus: dict, pole: str) -> str:
-    """context + the rated response, exactly as analysis.judge.render_dialogue
-    would render them (each turn's text stripped, blocks joined by blank lines)."""
+    """Append the candidate response in the companion study’s dialogue format."""
     response = stimulus[f"r_{pole}"]
     return stimulus["context"] + "\n\nTutor: " + response.strip()
 
@@ -93,7 +71,6 @@ def cache_key(stimulus_id: str, arm: str, pole: str, rep: int) -> str:
 
 
 def schedule(stimuli: list[dict]) -> list[dict]:
-    """The full call schedule, seeded-shuffled so arm order is randomised."""
     calls = [{"stimulus_id": s["stimulus_id"], "arm": arm, "pole": pole, "rep": rep}
              for s in stimuli for arm in ARMS for pole in POLES for rep in range(REPS)]
     random.Random(SCHEDULE_SEED).shuffle(calls)
@@ -101,17 +78,13 @@ def schedule(stimuli: list[dict]) -> list[dict]:
 
 
 def contract_sha256(judge_spec: dict) -> str:
-    """Hash request values, executed request code, and the transport runtime.
+    """Hash of the request values, the request code and the transport runtime.
 
-    Hashing constants alone did not bind `dialogue_for`, `schedule`, or the live
-    transport. A preflight is now valid only for these exact source files and runtime
-    versions; the paid runner compares the contract again before scoring.
+    A preflight is valid only for these source files and runtime versions; the paid
+    runner compares the contract again before scoring.
     """
     profiles = load_profiles()
-    # Hash the ARTIFACT, not its sidecar (AUDIT-2026-08-08 B2). The sidecar is still
-    # cross-checked by run_study.sha_artifact; reading it here instead of hashing
-    # stimuli.jsonl left every post-freeze edit of the stimuli invisible to the
-    # contract, the cache stamp and run_meta.json.
+    # Hash the stimuli file itself; run_study.sha_artifact cross-checks its sidecar.
     stimuli_sha = hashlib.sha256((ROOT / "corpus/stimuli.jsonl").read_bytes()).hexdigest()
     code_paths = (
         "judging/profile_judge.py",
@@ -145,11 +118,9 @@ def contract_sha256(judge_spec: dict) -> str:
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
-# Unambiguous run-metadata tokens that must NEVER appear in an assembled prompt.
-# (Competence labels and canonical answers cannot be checked as bare substrings —
-# dialogue text can legitimately contain "strong" or the answer value — so the
-# load-bearing guarantee is the constructive-equality test in tests/test_instrument.py;
-# this list catches metadata strings that have no legitimate in-dialogue reading.)
+# Run-metadata tokens that must not appear in an assembled prompt. Competence labels
+# and canonical answers can occur in dialogue text, so they are covered by the
+# constructive-equality test in tests/test_instrument.py instead.
 FORBIDDEN_METADATA_TOKENS = (
     "conv_socratic", "conv_no_final_answer", "ped_no_cascade", "ped_no_gate",
     "ped_no_tracker", "state_tracker", "hint_cascade", "deferral_gate", "decomposer",

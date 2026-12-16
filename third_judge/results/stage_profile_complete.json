@@ -1,0 +1,42 @@
+{
+  "stage": "profile",
+  "utc": "2026-12-10T20:32:14.034984Z",
+  "backend": "live",
+  "reportable": true,
+  "n_units": 220,
+  "n_accepted_ratings": 660,
+  "n_attempts": 660,
+  "n_invalid_attempts": 0,
+  "n_accepted_with_all_five_token_probs": 660,
+  "finish_reasons": {
+    "stop": 660
+  },
+  "returned_models": {
+    "gpt-4.1-2025-04-14": 660
+  },
+  "system_fingerprints": {
+    "fp_328c6369ea": 320,
+    "fp_62f88f7dd1": 29,
+    "fp_b32dedafc7": 23,
+    "fp_17fa00e329": 44,
+    "fp_e973d39aad": 93,
+    "fp_4ca1549a4a": 42,
+    "fp_6b18699d04": 31,
+    "fp_4a3a1c9a2d": 25,
+    "fp_be8580f1a4": 28,
+    "fp_bb96195de3": 8,
+    "fp_f98528eec1": 11,
+    "fp_a3d508e9ba": 4,
+    "fp_ac753e67d5": 1,
+    "fp_f807cb9d9d": 1
+  },
+  "first_call_utc": "2026-12-10T20:30:56.943907Z",
+  "last_call_utc": "2026-12-10T20:32:12.889507Z",
+  "spend_usd_stage": 1.8052,
+  "spend_usd_total": 2.6537,
+  "sha256": {
+    "per_rep_scores_profile.jsonl": "957ae2bdffc393795e2acb0c060ada5019c020478d4660ce273c491d2cdfff0d",
+    "per_unit_profile.jsonl": "6185b2576da94d37c115b0ae3c94e00819cf78881023e16a472a17715e633fee",
+    "calls.jsonl": "ea739ceaa87e3d5a40c378291f7cd266c68f44b556ce833ca7251d7f1590ba9b"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "stage": "profile",
+  "utc": "2026-12-10T19:58:17.435166Z",
+  "backend": "live",
+  "reportable": true,
+  "n_units": 220,
+  "n_accepted_ratings": 660,
+  "n_attempts": 660,
+  "n_invalid_attempts": 0,
+  "finish_reasons": {
+    "stop": 660
+  },
+  "returned_models": {
+    "gpt-5.6-sol": 660
+  },
+  "first_call_utc": "2026-12-10T19:53:31.174823Z",
+  "last_call_utc": "2026-12-10T19:58:13.629659Z",
+  "spend_usd_stage": 6.7966,
+  "spend_usd_total": 9.7163,
+  "sha256": {
+    "per_rep_scores_profile.jsonl": "4922852434577ceef42600bc57a01b0e2af88da920f4d33248990dd880331360",
+    "per_unit_profile.jsonl": "6b28aa56e29adb85780219f170eb46e56224bced9bd4d29828fd2f862fc22bc0",
+    "calls.jsonl": "a0b08d33b947693a267979c33032342c0780a962a328a7a355c87bcfe9149ea7"
+  }
+}

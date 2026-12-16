@@ -1,6 +1,4 @@
-"""`frozen_inputs()` and `contract_sha256()` hash the frozen artifacts themselves,
-not their .sha256 sidecar files.
-"""
+"""Integrity checks for study inputs and the judge configuration."""
 import hashlib
 import json
 from pathlib import Path
@@ -25,7 +23,6 @@ def test_recorded_sidecars_match_their_artifacts():
 
 
 def test_frozen_inputs_hashes_the_artifact_not_the_sidecar(tmp_path, monkeypatch):
-    """The runner refuses a repo copy whose artifact no longer matches its sidecar."""
     import shutil
     fake = tmp_path / "repo"
     for artifact, sidecar in SIDECARS:
@@ -52,9 +49,7 @@ def test_frozen_inputs_hashes_the_artifact_not_the_sidecar(tmp_path, monkeypatch
 
 
 def test_contract_changes_when_a_stimulus_changes(tmp_path, monkeypatch):
-    """Swapping one stimulus's poles changes contract_sha256 even with the sidecar
-    unchanged.
-    """
+    """Swap a response pair while keeping the recorded digest fixed."""
     import shutil
     fake = tmp_path / "repo"
     (fake / "corpus").mkdir(parents=True)
@@ -74,9 +69,7 @@ def test_contract_changes_when_a_stimulus_changes(tmp_path, monkeypatch):
     (fake / "corpus/stimuli.jsonl").write_text(
         "\n".join(json.dumps(r) for r in rows) + "\n")
 
-    assert PJ.contract_sha256(spec) != before, (
-        "contract_sha256 did not move when the stimuli changed — the freeze is "
-        "trusting the sidecar again")
+    assert PJ.contract_sha256(spec) != before, "Swapping the poles left the contract unchanged"
 
 
 def test_contract_changes_when_executed_request_code_changes(tmp_path, monkeypatch):

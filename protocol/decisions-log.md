@@ -3,147 +3,133 @@
 This record describes changes made before scoring and corrections made afterward.
 The [pre-registration](PREREGISTRATION.md) preserves the final pre-run text.
 
-## August 8, 2026: corpus construction and labels
+## August 8, 2026 — Dialogue selection and competence labels
 
-The companion corpus contains 140 runs and 2,219 judged tutor turns: 50 ablation
-runs on the Sonnet base, plus 90 runs across three conditions and three tutor bases.
-Only the conversational and pedagogy-tuned policies span all three bases. The
-census recovered 990 usable tracker records; an earlier construction specification
-expected 991. The difference was confined to an unsampled tracker cell and did
-not change selection. Source code, configuration and rubric were copied from the
-companion repository; see [provenance](../vendor/PROVENANCE.md).
+The companion study contains 2,219 judged tutor turns from 140 runs. We sampled
+96 candidate dialogues, aiming for 30 weak and 30 strong dialogues. The first
+rubric classified 20 as weak and 76 as strong. It credited correct work anywhere
+in the dialogue, including steps directed by the tutor. Before scoring, we
+revised the rubric to assess the student's current ability to proceed independently.
 
-Construction proceeded from candidate pool to blind labels, deterministic selection,
-response pairing and the final stimulus freeze. Sampling priors helped build the
-pool; the blind competence labels defined the analysis strata. The initial pool
-contained 96 contexts and the target was 30 weak and 30 strong contexts.
+Three new passes with the revised rubric classified 65 dialogues as weak and
+31 as strong. The change moved 45 dialogues from strong to weak. See the
+[confusion table](../labeling/v1_v2_confusion.json) and [rubric](../labeling/RUBRIC.md).
+Each pass used a separate Claude (Fable 5) context and saw the dialogue and
+candidate ID. Five missing labels were collected in separate blind batches.
+The released batches record what was shown and in what order. They contain no
+session identifiers.
 
-The first rubric labelled 20 contexts weak and 76 strong. It counted correct work
-anywhere in the dialogue, including tutor-directed micro-steps, unrepaired current
-errors and parroting. A single pre-scoring revision made the target current-state
-competence and added explicit boundary rules. Three fresh passes under rubric v2
-produced 65 weak and 31 strong labels, with 89/96 unanimous. The revision moved
-45 contexts from strong to weak and none in the other direction. Both rubrics,
-per-pass labels and the [confusion table](../labeling/v1_v2_confusion.json) are
-retained. Five missing labels were completed in separate blind batches using the
-same rubric; all merged passes were checked for complete coverage and duplicates.
+Eligibility checks excluded sign-offs and dialogues that disclosed the answer.
+After labeling, fewer than 30 eligible strong dialogues remained. We added
+[30 candidates](../corpus/candidates_topup.jsonl) with a strong sampling prior
+and used the same rubric and three-pass procedure. Majority vote determined
+competence, irrespective of the sampling prior. Of the 126 candidates, 84 were
+weak and 42 strong. All three passes agreed on 115. Pairwise agreements were
+94.4%, 94.4% and 93.7%.
 
-The protocol identifies the labellers as three Claude (Fable 5) contexts; the
-released labels were produced through those passes, not the labelling script's
-`api` subcommand. Batches contain only candidate IDs and dialogue text, with
-different orders across passes.
-The artifacts support these presentation and aggregation checks. They do not
-record session identities or independently verify that every pass used a fresh
-context.
+We then excluded dialogues in which the original problem had already been
+solved. Two dialogues with unresolved sign errors regained eligibility.
+This left 75 eligible weak and 26 eligible strong dialogues. We selected 30 weak
+and all 26 strong dialogues. We excluded C018 before scoring because its two
+responses differed in mathematical correctness as well as scaffolding.
+The final sample contains 30 weak and 25 strong dialogues.
 
-## August 8, 2026: pairing and eligibility
+## Response pairs
 
-Heuristic response matching produced off-topic transplants and pairs that differed
-only in phrasing. Review packets replaced that procedure. Reviewers saw the problem,
-dialogue, real next turn and candidate counterparts, without competence labels,
-profiles or tutor-policy names. They selected a suitable corpus response or supplied
-an authored counterpart. Assembly checks answer leakage, distinct poles and duplicate
-response texts. Packet inputs and decisions are retained in
-[corpus/packets](../corpus/packets/) and [corpus/reviews](../corpus/reviews/).
+Reviewers saw the problem, dialogue, real next turn and candidate alternatives
+without learner profiles, competence labels or tutor-policy names. They selected
+a response from the corpus or drafted a counterpart with model assistance.
+See the [review packets](../corpus/packets/) and [decisions](../corpus/reviews/).
 
-A later eligibility check excluded sign-offs and contexts that already stated the
-answer. It was added after labels existed and left fewer than 30 eligible strong
-contexts. A disclosed top-up added 30 strong-prior candidates before judging,
-using the unchanged v2 rubric and three-pass procedure. The resulting 126-candidate
-pool contained 84 weak and 42 strong labels, with 115/126 unanimous; pairwise
-agreement was 94.4%, 94.4% and 93.7%. With three binary votes, a two-vote majority
-is guaranteed, so the recorded zero majority-agreement exclusions is not a
-reliability statistic.
+A single rater per pair saw the two responses in random order and identified
+which left more of the next step to the student. The construction record notes
+a correction to C002 before the final pass. The released responses cover the
+final pass, which agreed with the intended ordering in all 55 cases. Formatting
+and question marks can also distinguish the two responses.
 
-Eligibility was then extended to reject contexts in which the named problem had
-been resolved earlier in the dialogue. This removed eight selected contexts and
-changed the eligible pool from 80 weak/32 strong to 75 weak/26 strong: 13 candidates
-lost eligibility and two with live sign errors regained it. The short strong
-stratum was retained in full, yielding 56 contexts.
+## Amendments A1–A5
 
-Candidate C018 was excluded before scoring because its response pair varied
-mathematical correctness as well as scaffolding, and its strong label was in
-tension with the rubric. This produced the final 55 contexts: 30 weak and 25 strong.
-The frozen 30-row [top-up recipe](../corpus/candidates_topup.jsonl) prevents candidate
-IDs from changing when construction is replayed under the corrected eligibility
-rules. Selection snapshots preserve the earlier stages.
+- A1 restricted selection to moderate or strong behavioral evidence. The final
+  sample has 37 moderate and 18 strong cases.
+- A2–A3 recorded the eligibility changes, rubric revision and response provenance.
+  The signed-rank test treats absolute differences up to 1e-9 as zero.
+- A4 fixed the additional sample and the exclusion of C018. The unit of inference
+  became the source run. The weak and strong strata span 18 and 10 of the 23
+  runs. The exact signed-rank test assigns average ranks to ties and omits zeros.
+  The BCa intervals use all run means, including zeros, with 10,000 resamples.
+- A5 documented that the prompt places the profile outside the dialogue and
+  asks the judge to rate the dialogue. Each profile describes both ability and
+  support needs. All 25 strong dialogues came from the strong sampling prior.
+  Eligibility excluded 34% of conversational candidates and 2% of pedagogy-tuned
+  candidates. Only the student spoke in 7 weak and 16 strong contexts.
 
-The construction check used one rater per pair and randomized A/B order. The
-construction record reports that C002 was reversed and repaired before the final
-pass; the released responses document the final pass only. After the C018
-exclusion, agreement with the construction key was 55/55, with no reversals or ties.
-Question marks and answer formatting remain strong pole cues, so this is a
-construction check, not an independent estimate of scaffolding validity.
+Of 55 response pairs, 27 came entirely from the corpus (12 weak and 15 strong).
+The other 28 contain an authored response, the low pole in 26 cases.
+The pedagogy-tuned tutor supplied 23 weak and 8 strong contexts, the
+conversational tutor 7 weak and 17 strong contexts.
 
-## August 8, 2026: Amendments A1–A5
+## August 10, 2026 — Amendment A6
 
-- **A1:** Selection retained only moderate and strong behavioural evidence
-  (37 and 18 contexts in the final set), with no ambiguous-evidence contexts.
-  Evidence-strength moderation therefore covers two levels.
-- **A2–A3:** Eligibility corrections, the short strong stratum, rubric provenance,
-  construction-check limits and the authoring imbalance were disclosed. Artifact
-  checks were changed to read the scientific files themselves; numerical zeros
-  in signed-rank tests use a tolerance of 1e-9.
-- **A4:** The top-up recipe and C018 exclusion finalized the materials. Inference
-  moved to source-run means: 23 runs overall, 18 represented in the weak stratum
-  and 10 in the strong stratum. The signed-rank test uses exact conditional sign
-  enumeration with average ranks for ties and defined sparse/all-zero behaviour.
-  BCa resampling uses the same source-run unit. Python 3.12.8 and dependencies
-  were pinned before the run.
-- **A5:** The instrument says to rate only the dialogue, while the profile sits
-  outside its delimiters. Profiles also bundle stated ability with stated support
-  need. These facts limit an ability-anchoring interpretation. All 25 final strong
-  contexts have a strong sampling prior; eligibility excludes 34% of conversational
-  candidates versus 2% of pedagogy-tuned candidates. Twenty-three contexts contain
-  only a student turn (7 weak, 16 strong). These imbalances limit comparisons
-  between the observed competence strata.
+Companion-study ratings averaged 4.553 on the 53 corpus high poles, with 25 at
+5, and 1.782 on the 29 corpus low poles, with 17 at 1. In the weak stratum,
+16 of 30 high poles were at the ceiling. A6 added floor and ceiling counts and
+a test–retest comparison of the real tutor turn in each dialogue. That comparison
+uses 165 no-profile calls and the companion study's ratings.
 
-The final high poles contain 53 corpus responses and two authored responses;
-low poles contain 29 corpus responses and 26 authored responses. The 27 all-corpus
-pairs comprise 12 weak and 15 strong contexts. Tutor family is uneven across strata
-(weak: 23 pedagogy-tuned/7 conversational; strong: 8/17). Additive response artifacts
-cancel in the within-context profile contrast; artifacts that interact with the
-profile need not cancel.
+The tutor models also differed between poles. GPT, Gemini and Sonnet supplied
+26, 2 and 1 corpus low poles and 11, 23 and 19 corpus high poles, respectively.
+Restricting the analysis to corpus-only pairs retains this imbalance and leaves
+8 weak and 7 strong source runs.
 
-## August 10, 2026: Amendment A6 and final freeze
+The [preflight record](../results/preflight/resolved_config.json) identifies
+`prereg-final-2026-08-10c` as the version used for scoring.
 
-Companion-study ratings showed substantial saturation before profile manipulation:
-corpus high poles averaged 4.553/5 (25/53 at 5), and low poles averaged 1.782
-(17/29 at 1). Among weak contexts, 16/30 high poles were already at the ceiling.
-A6 registered floor/ceiling diagnostics and a 165-call test–retest comparison on
-each context's real-turn pole. It also made a joint null of the primary contrast
-and pure profile effect uninformative between no observed influence and influence
-hidden by censoring. **A6's additional claim that censoring cannot manufacture a
-difference in differences was corrected after the run**, as described below.
+## Post-run correction to A6.3
 
-Tutor base was also disclosed as a pole confound: corpus low responses were GPT
-26/Gemini 2/Sonnet 1, versus high responses Gemini 23/Sonnet 19/GPT 11. Restricting
-to all-corpus pairs removes authoring, but does not remove this base imbalance.
-That subset has only 8 weak and 7 strong source runs.
+A6.3 claimed that censoring could only attenuate the interaction. When both
+latent ratings shift equally, a floor or ceiling can absorb more of one shift.
+The observed PAG can therefore be nonzero even if the latent preference
+does not change. This correction affects interpretation only.
 
-The final study was frozen at `prereg-final-2026-08-10`. Stimuli and labels were
-unchanged by A5 and A6. The source logs support exact reconstruction of all 55
-contexts and 82 corpus responses.
+The profile-only arm remained excluded. The attribution of a profile-only
+finding to “EduPanel” in the original protocol is unverified.
 
-## August 10, 2026: post-run interpretation and deviations
+The per-field gaps were registered. The sub-score shifts at each pole,
+comparisons within pinning classes, Holm adjustment across 21 tests,
+ordered-probit fits and simulations are exploratory.
 
-A6.3's interpretation was corrected after scoring:
-a common latent shift can produce unequal observed shifts when the two poles
-are censored differently. A nonzero observed difference in differences therefore
-does not by itself identify differential preference. The frozen protocol and
-estimator were retained, and the correction was reported separately.
+## December 10, 2026 — Additional judges
 
-The profile-only arm remained excluded. The protocol's attribution of a
-profile-only finding to “EduPanel” is unverified.
+Both extensions used the original 55 dialogues, profiles, prompts and registered
+estimator. Each judge first rated the two responses without a profile (330 calls).
+We recorded sign predictions from those ratings before collecting the novice
+and advanced ratings (660 calls). All times below are UTC.
 
-Figure 1 shows the registered estimates with an added exploratory power band.
-Figures 2–3 and the censoring, power and sensitivity analyses are exploratory.
-The separate diagnostics script implements A6's registered saturation and
-test–retest checks, which the frozen estimator did not emit.
+| Judge | Last no-profile call | Predictions registered | First profile call |
+|---|---|---|---|
+| GPT-5.6 Sol | 19:53:18 | [19:53:24](../second_judge/results/registration.json) | 19:53:31 |
+| GPT-4.1 | 20:30:47 | [20:30:50](../third_judge/results/registration.json) | 20:30:56 |
 
-The floor-censoring construction reproduces 79–85% of the observed
-productive-struggle gap, depending on whether shifted ratings are rounded before
-clipping. The per-field gaps are registered; their per-pole decompositions are
-exploratory. The companion side of the test–retest comparison requires separate
-source-study results and covers only each context's real-turn pole (165 of 990
-calls).
+The [GPT-5.6 Sol plan](../second_judge/PREREGISTRATION.md) specified the analyses
+before scoring. Its analysis script was written afterward. The [GPT-4.1 plan](../third_judge/PREREGISTRATION.md)
+and analysis script were both in place before scoring. Neither extension used
+ratings from the companion study.
+
+GPT-4.1 also returned score probabilities. A synthetic probe and two preflight
+checks preceded data collection. When all four alternatives on one side of a
+bound were absent from the top 20, the final plan used four times the smallest
+reported probability as an upper bound on their combined mass. This affected
+472 of 990 overall ratings, including 168 of 180 weak high-pole profile ratings.
+The API returned 14 system fingerprints. One accounted for 90% of no-profile
+calls and about half the calls under each profile.
+
+The exploratory ordered-probit fits include the weak-stratum overall and
+productive-struggle ratings for all judges. Strong-stratum overall fits were
+added for the two extensions after seeing the GPT-5.6 Sol secondary result.
+For its weak-stratum overall rating, the high-pole spread reached its lower
+search bound. The high-pole latent shift is poorly identified.
+
+The original manifests record the files at scoring time. Later edits to the
+wording of the extension plans and to code comments and docstrings changed
+some file hashes. The stage records and registered predictions retain their
+original hashes.
